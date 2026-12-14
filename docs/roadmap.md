@@ -2,7 +2,7 @@
 
 Plano para levar a API até a produção. É a referência única do que já foi feito, do que vem a seguir e por quê.
 
-**Última atualização:** 2026-11-23
+**Última atualização:** 2026-12-14
 
 ## Como usar este documento
 
@@ -276,6 +276,31 @@ Limitações aceitas de propósito, para resolver quando fizer sentido:
   - `mysql2` e `deepmerge-ts` vêm do CLI do Prisma e só somem no Prisma 8, que ainda é versão de teste;
   - `js-yaml` vem do `@nestjs/swagger`.
 
+## Loja demo para recrutadores
+
+Feita em 2026-12-14. A loja `demo` (`demo.consertiva.com.br`) é pública: as contas e a senha ficam à vista, para quem avalia o projeto entrar sem cadastro. A tela de entrada e o tour são do `consertiva-web`.
+
+- **Contas:** dono (`dono@demo.consertiva.test`), técnico (`tecnico@demo.consertiva.test`) e atendente (`atendente@demo.consertiva.test`), com a senha `consertiva-demo`. Um segundo técnico existe só para os números por técnico, e ninguém entra com ele.
+- **Dados:** `buildDemoDataset` (`src/infra/demo/demo-dataset.ts`) monta a loja a partir da hora do reset:
+  - 15 clientes, 18 aparelhos e 30 OS em todos os status, com várias em cada um para o tour ter o que mostrar;
+  - itens, diagnóstico e solução, e o histórico com os mesmos textos dos casos de uso;
+  - entregas espalhadas nos últimos dois meses, para o faturamento e os gráficos;
+  - datas contadas para trás a partir do reset, no horário de funcionamento, e nada no dia do reset, que fica para os visitantes;
+  - telefones com o DDD 00, que não existe, e e-mails terminados em `.test`.
+- **Reset:**
+  - apaga só as linhas da loja demo, pelo ID fixo dela, e cria tudo de novo, numa transação com uma trava do Postgres (`pg_advisory_xact_lock`), para dois resets não rodarem juntos;
+  - os IDs são fixos, então uma sessão aberta continua valendo depois;
+  - a API confere ao subir e às 4h de Brasília se a loja é de antes das últimas 4h e, se for, recria. Com a máquina dormindo, quem a acorda depois das 4h encontra a loja nova;
+  - `npm run demo:reset` recria na hora (em produção, `fly ssh console -C "node /app/dist/infra/cli/demo reset"`);
+  - `DEMO_AUTO_RESET=false` desliga o automático, como nos testes de ponta a ponta.
+- **Proteções, só para quem está logado na loja demo** (`DemoGuard`, depois dos guards de login e de papel):
+  - 403 ao trocar a própria senha, e ao mudar o papel ou desativar as contas da demo (as pessoas criadas por visitantes podem);
+  - por IP, até 10 exclusões e 60 alterações a cada 10 minutos; depois, 429.
+- **O endereço `demo`** entrou nos reservados do cadastro.
+- **Testes:**
+  - unitários: o dataset (datas antes do reset, histórico na ordem, totais, o que o tour precisa), o horário do reset, o agendador e as proteções;
+  - de ponta a ponta: outra loja fica idêntica depois de dois resets, o reset desfaz o que visitantes fizeram, a sessão sobrevive ao reset, cada conta com o seu papel, os 403 e o 429.
+
 ## Checklist do primeiro deploy
 
 Desde o [PR #22](https://github.com/rafaelkremser/fastos-api/pull/22) estão prontos:
@@ -293,6 +318,7 @@ Cada item abaixo é marcado quando o deploy acontecer.
 - [ ] `CORS_ORIGINS` com as origens do frontend: `https://consertiva.com.br,https://*.consertiva.com.br`, no `fly.toml`. Se ficar vazia, o frontend não consegue chamar a API.
 - [ ] `SWAGGER_ENABLED` não definida (ou `false`), para o `/api/docs` ficar desligado.
 - [ ] `TENANT_AUTO_APPROVAL` não definida (ou `false`), para as lojas novas aguardarem aprovação.
+- [ ] `DEMO_AUTO_RESET` não definida, para a loja demo nascer na subida e ser recriada às 4h; as três contas entram em `https://demo.consertiva.com.br`.
 - [ ] Um jeito de rodar os comandos de aprovação contra o banco de produção: `fly ssh console -C "node /app/dist/infra/cli/tenants inactive"` (ou `activate <endereço>`).
 - [ ] DNS no Cloudflare: curinga `*.consertiva.com.br` com proxy, para o frontend, e `api` sem proxy, para o Fly.
 - [ ] Branch `dev` no git, pareada com o branch `dev` do Neon.
@@ -341,6 +367,9 @@ Cada item abaixo é marcado quando o deploy acontecer.
 | 2026-10-30 | Tempo por etapa para a loja toda, e não por técnico | O tempo de uma OS depende de peça, de aprovação do cliente e da dificuldade; por pessoa, seria injusto e viraria ranking. Por etapa, mostra onde o trabalho trava | Tempo médio de conserto por técnico |
 | 2026-10-30 | Mediana dos últimos 90 dias, calculada no caso de uso | A mediana não se mexe com uma OS fora do comum; 90 dias dão algumas OS por etapa numa loja pequena. O repositório só busca as mudanças, e a conta fica testada num lugar só | Média; SQL com funções de janela |
 | 2026-10-30 | Fuso fixo de Brasília para dias e meses | Toda loja é do Brasil por enquanto, e o país não tem horário de verão desde 2019 | Fuso por loja, que exige campo novo e tela |
+| 2026-12-14 | Loja demo pública (`demo`) no mesmo deploy e no mesmo banco das lojas reais, com três contas de senha pública | Recrutadores testam sem cadastro, e não há um segundo ambiente para manter e pagar. O isolamento entre lojas já é testado, e um teste de ponta a ponta prova que o reset não toca em outra loja | Deploy e banco separados, com uma variável `DEMO_MODE`; um cadastro livre para cada visitante |
+| 2026-12-14 | A demo é recriada todo dia às 4h de Brasília pela própria API, ao subir e num temporizador | A máquina dorme sem uso, e quem chega depois das 4h encontra a loja nova, sem máquina extra nem custo. As máquinas agendadas do Fly não deixam escolher o horário | Máquina agendada do Fly (`--schedule daily`); um agendador externo |
+| 2026-12-14 | Na demo, as contas não trocam senha, papel nem acesso, e cada IP tem um teto de exclusões e alterações | Um visitante não deixa a loja quebrada para o próximo, e o resto funciona como numa loja de verdade | Uma demo só de leitura, que não mostraria o sistema |
 | 2026-10-20 | O login sempre verifica uma senha, mesmo sem usuário | Com o bcrypt mais lento, o tempo de resposta revelaria quais e-mails têm conta | Responder na hora quando o e-mail não existe |
 | 2026-10-20 | CORS por lista de origens, com curinga de um nível de subdomínio; lista vazia bloqueia tudo | Cada loja chama a API do próprio subdomínio; esquecer a variável deixa a API fechada, não aberta | Liberar qualquer origem |
 | 2026-10-31 | O produto passa a se chamar Consertiva, no domínio `consertiva.com.br` (as lojas em `loja.consertiva.com.br`) | O `fastos.com.br` tem dono, e o domínio aparece no endereço de toda loja. Os motivos e os nomes descartados estão no roadmap do frontend. As decisões anteriores citam `fastos.com` como exemplo; as pastas e os repositórios continuam `fastos-api` e `fastos-web` | Manter FastOS com um domínio alternativo |

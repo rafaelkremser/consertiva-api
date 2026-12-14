@@ -29,6 +29,8 @@ export class Slug extends ValueObject<SlugProps> {
     'dashboard',
     'dev',
     'staging',
+    // The public demo store (src/infra/demo)
+    'demo',
   ])
 
   get value() {

@@ -6,6 +6,12 @@ const booleanFromString = z
   .default('false')
   .transform((value) => value === 'true')
 
+// The same, but on unless set to false
+const booleanFromStringOn = z
+  .enum(['true', 'false'])
+  .default('true')
+  .transform((value) => value === 'true')
+
 export const envSchema = z.object({
   DATABASE_URL: z.string().url(),
   JWT_PRIVATE_KEY: z.string(),
@@ -33,6 +39,8 @@ export const envSchema = z.object({
     ),
   SWAGGER_ENABLED: booleanFromString,
   TENANT_AUTO_APPROVAL: booleanFromString,
+  // Recreates the demo store at startup and every day at 4h (src/infra/demo)
+  DEMO_AUTO_RESET: booleanFromStringOn,
 })
 
 export type Env = z.infer<typeof envSchema>

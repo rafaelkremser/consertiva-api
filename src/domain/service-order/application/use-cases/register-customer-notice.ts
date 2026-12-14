@@ -19,8 +19,9 @@ export const NOTICE_CHANNELS = [
 
 export type NoticeChannel = (typeof NOTICE_CHANNELS)[number]
 
-// For the history, which is written in Portuguese like the other entries
-const CHANNEL_LABELS: Record<NoticeChannel, string> = {
+// For the history, which is written in Portuguese like the other entries. The
+// demo store (src/infra/demo) writes them too, so its history reads the same
+export const CHANNEL_LABELS: Record<NoticeChannel, string> = {
   WHATSAPP: 'WhatsApp',
   PHONE: 'telefone',
   SMS: 'SMS',

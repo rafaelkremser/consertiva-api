@@ -67,6 +67,10 @@ As lojas nascem aguardando aprovação.
 - **Ver as pendentes:** `fly ssh console -C "node /app/dist/infra/cli/tenants inactive"`.
 - **Liberar uma:** o mesmo comando com `activate <endereço>`.
 
+## Loja demo
+
+A loja `demo` nasce quando a API sobe e é recriada todo dia às 4h de Brasília, sem nenhuma configuração (detalhes no roadmap). Para recriar na hora, por exemplo depois de alguém bagunçar os dados: `fly ssh console -C "node /app/dist/infra/cli/demo reset"`.
+
 ## Senha esquecida
 
 `fly ssh console -C "node /app/dist/infra/cli/users reset-password <endereço> <e-mail>"` gera uma senha temporária e mostra na tela. Passe a senha à pessoa por um canal seguro (de preferência, ligando para ela) e peça para trocar em "Trocar senha", no menu da conta.

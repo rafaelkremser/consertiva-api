@@ -34,6 +34,7 @@ describe('Slug', () => {
     ['underscore', 'minha_loja'],
     ['reserved word', 'api'],
     ['reserved word', 'admin'],
+    ['reserved word', 'demo'],
   ])('should reject %s ("%s")', (_, value) => {
     expect(Slug.create(value).isValid()).toBe(false)
   })

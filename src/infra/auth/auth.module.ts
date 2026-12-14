@@ -7,6 +7,7 @@ import { EnvService } from '@/infra/env/env.service'
 import { JwtStrategy } from './jwt.strategy'
 import { JwtAuthGuard } from './jwt-auth.guard'
 import { RolesGuard } from './roles.guard'
+import { DemoGuard } from '@/infra/demo/demo.guard'
 
 @Module({
   imports: [
@@ -31,7 +32,9 @@ import { RolesGuard } from './roles.guard'
   providers: [
     JwtStrategy,
     EnvService,
-    // Global guards run in this order: authenticate first, then check roles
+    // Global guards run in this order: authenticate first, then check roles,
+    // then the demo store's limits (with the storage of ThrottlerModule,
+    // which HttpModule registers for the whole app)
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
@@ -39,6 +42,10 @@ import { RolesGuard } from './roles.guard'
     {
       provide: APP_GUARD,
       useClass: RolesGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: DemoGuard,
     },
   ],
 })

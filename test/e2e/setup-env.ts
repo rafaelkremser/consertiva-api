@@ -22,3 +22,5 @@ const { publicKey, privateKey } = generateKeyPairSync('rsa', {
 process.env.JWT_PRIVATE_KEY = Buffer.from(privateKey).toString('base64')
 process.env.JWT_PUBLIC_KEY = Buffer.from(publicKey).toString('base64')
 process.env.SWAGGER_ENABLED = 'false'
+// The demo store only where a test asks for it (demo.e2e-spec.ts)
+process.env.DEMO_AUTO_RESET = 'false'
