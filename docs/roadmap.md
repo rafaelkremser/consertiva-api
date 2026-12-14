@@ -11,7 +11,7 @@ Plano para levar a API até a produção. É a referência única do que já foi
   - **P1:** sobe, mas quebra ou vaza dados em produção.
   - **P2:** necessário para operar o sistema no dia a dia.
   - **P3:** escala e LGPD, depois dos primeiros clientes.
-- **Cada item vira uma branch curta saindo da `main`, com PR.** O PR que conclui um item também atualiza este documento: status, data e, se houver, a decisão tomada.
+- **Cada item é commitado direto na `main`, sem branch nem PR.** Até 2026-12-14, cada um teve uma branch curta e um PR, que as tabelas citam. O commit que conclui um item também atualiza este documento: status, data e, se houver, a decisão tomada.
 - As decisões ficam registradas com o motivo, para não serem rediscutidas sem necessidade.
 
 ## Resumo
@@ -24,7 +24,7 @@ Plano para levar a API até a produção. É a referência única do que já foi
 | P3: escala e LGPD | 0 | 5 |
 | Assinatura | 0 | 6 |
 
-**Próximo:** o primeiro deploy (F7 no roadmap do frontend, com o checklist abaixo), que espera a conta no Fly.io e põe no ar a loja demo para recrutadores. Antes do primeiro cliente, ainda o P2-4 (monitoramento de erros). Os pedidos do frontend à API ficam no roadmap do `consertiva-web`, e cada um vira um PR aqui.
+**Próximo:** o primeiro deploy (F7 no roadmap do frontend, com o checklist abaixo), que espera a conta no Fly.io e põe no ar a loja demo para recrutadores. Antes do primeiro cliente, ainda o P2-4 (monitoramento de erros). Os pedidos do frontend à API ficam no roadmap do `consertiva-web`, e cada um vira um commit aqui.
 
 ## P0: bloqueadores de deploy
 
@@ -385,6 +385,7 @@ Cada item abaixo é marcado quando o deploy acontecer.
 | 2026-10-31 | `api.consertiva.com.br` sem o proxy do Cloudflare | O Fly emite o certificado e já é o proxy na frente da API; com os dois, o `TRUST_PROXY_HOPS` e o limite de tentativas ficariam mais frágeis | Passar a API pelo Cloudflare também |
 | 2026-10-31 | Segredos de produção enviados por script (`npm run fly:secrets`), que gera as chaves JWT e lê as URLs do Neon | Nenhum valor aparece na tela, no histórico do terminal ou na conversa | Copiar as URLs do painel do Neon e colar no `fly secrets set` |
 | 2026-12-14 | Repositórios renomeados para `consertiva-api` e `consertiva-web` | O produto se chama Consertiva desde 2026-10-31, e os repositórios ficam à vista de quem avalia o projeto. O GitHub redireciona os endereços antigos, inclusive os dos PRs | Manter `fastos-api` e `fastos-web` |
+| 2026-12-14 | Commits direto na `main`, sem branch por tarefa nem PR | Pedido do dono do projeto, que trabalha sozinho: a branch e o PR só atrasavam. O deploy continua manual (`fly deploy` e `npm run deploy`), então um commit na `main` não vai sozinho para produção. A branch `dev` prevista para o primeiro deploy volta a ser decidida nele | Manter a branch curta e o PR por tarefa, o fluxo usado desde 2026-10-14 |
 
 ### Matriz de papéis
 
