@@ -24,7 +24,7 @@ Plano para levar a API até a produção. É a referência única do que já foi
 | P3: escala e LGPD | 0 | 5 |
 | Assinatura | 0 | 6 |
 
-**Próximo:** o primeiro deploy (F7 no roadmap do frontend, com o checklist abaixo), que espera a conta no Fly.io. Antes do primeiro cliente, ainda o P2-3 (rota de saúde) e o P2-4 (monitoramento de erros). Os pedidos do frontend à API ficam no roadmap do `consertiva-web`, e cada um vira um PR aqui.
+**Próximo:** o primeiro deploy (F7 no roadmap do frontend, com o checklist abaixo), que espera a conta no Fly.io e põe no ar a loja demo para recrutadores. Antes do primeiro cliente, ainda o P2-4 (monitoramento de erros). Os pedidos do frontend à API ficam no roadmap do `consertiva-web`, e cada um vira um PR aqui.
 
 ## P0: bloqueadores de deploy
 
@@ -181,7 +181,7 @@ Plano para levar a API até a produção. É a referência única do que já foi
 |---|---|---|
 | P2-1 | Definir a hospedagem da API | Feito: Fly.io em São Paulo, com os arquivos do deploy no [PR #22](https://github.com/rafaelkremser/consertiva-api/pull/22) |
 | P2-2 | Logs estruturados (Pino), com um ID por requisição | Pendente |
-| P2-3 | `GET /health` para o host monitorar a API | Feito (detalhado abaixo) |
+| P2-3 | `GET /health` para o host monitorar a API | Feito ([PR #29](https://github.com/rafaelkremser/consertiva-api/pull/29)), detalhado abaixo |
 | P2-4 | Monitoramento de erros (Sentry) | Pendente |
 | P2-5 | Testes de ponta a ponta contra banco: cadastro e login, isolamento entre lojas, OS completa, papéis | Feito, em [`test/e2e`](../test/e2e) (detalhado abaixo) |
 | P2-6 | Dockerfile e docker-compose de produção | Feito: o `Dockerfile` veio com o deploy ([PR #22](https://github.com/rafaelkremser/consertiva-api/pull/22)). Não há docker-compose de produção: o Fly roda a imagem e o banco é o Neon |
@@ -285,7 +285,7 @@ Limitações aceitas de propósito, para resolver quando fizer sentido:
 
 ## Loja demo para recrutadores
 
-Feita em 2026-12-14. A loja `demo` (`demo.consertiva.com.br`) é pública: as contas e a senha ficam à vista, para quem avalia o projeto entrar sem cadastro. A tela de entrada e o tour são do `consertiva-web`.
+Feita em 2026-12-14, no commit [`ba9ec7d`](https://github.com/rafaelkremser/consertiva-api/commit/ba9ec7d), que entrou direto na `main`, sem PR. A loja `demo` (`demo.consertiva.com.br`) é pública: as contas e a senha ficam à vista, para quem avalia o projeto entrar sem cadastro. A tela de entrada e o tour são do `consertiva-web`.
 
 - **Contas:** dono (`dono@demo.consertiva.test`), técnico (`tecnico@demo.consertiva.test`) e atendente (`atendente@demo.consertiva.test`), com a senha `consertiva-demo`. Um segundo técnico existe só para os números por técnico, e ninguém entra com ele.
 - **Dados:** `buildDemoDataset` (`src/infra/demo/demo-dataset.ts`) monta a loja a partir da hora do reset:
