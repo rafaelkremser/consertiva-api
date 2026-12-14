@@ -24,19 +24,19 @@ Plano para levar a API até a produção. É a referência única do que já foi
 | P3: escala e LGPD | 0 | 5 |
 | Assinatura | 0 | 6 |
 
-**Próximo:** a loja demo para recrutadores e o primeiro deploy (F7 no roadmap do frontend, com o checklist abaixo), que espera a conta no Fly.io. Antes do primeiro cliente, ainda o P2-4 (monitoramento de erros). Os pedidos do frontend à API ficam no roadmap do `consertiva-web`, e cada um vira um PR aqui.
+**Próximo:** o primeiro deploy (F7 no roadmap do frontend, com o checklist abaixo), que espera a conta no Fly.io. Antes do primeiro cliente, ainda o P2-3 (rota de saúde) e o P2-4 (monitoramento de erros). Os pedidos do frontend à API ficam no roadmap do `consertiva-web`, e cada um vira um PR aqui.
 
 ## P0: bloqueadores de deploy
 
 | # | Item | Status | Onde |
 |---|---|---|---|
 | P0-1 | `.env.example` alinhado e script das chaves JWT | Feito | `ab7df98` |
-| P0-2 | Login isolado por loja (subdomínio) | Feito | [PR #1](https://github.com/rafaelkremser/fastos-api/pull/1) |
-| P0-3 | Controle de acesso por papel | Feito | [PR #3](https://github.com/rafaelkremser/fastos-api/pull/3) |
-| P0-4 | Limite de tentativas no login e no cadastro | Feito | [PR #4](https://github.com/rafaelkremser/fastos-api/pull/4) |
-| P0-5 | `helmet`, CORS configurável e Swagger fora de produção | Feito | [PR #6](https://github.com/rafaelkremser/fastos-api/pull/6) |
-| P0-6 | bcrypt com custo 12 e login com tempo constante | Feito | [PR #7](https://github.com/rafaelkremser/fastos-api/pull/7) |
-| P0-7 | `start:prod` aplicando as migrations | Feito | [PR #8](https://github.com/rafaelkremser/fastos-api/pull/8) |
+| P0-2 | Login isolado por loja (subdomínio) | Feito | [PR #1](https://github.com/rafaelkremser/consertiva-api/pull/1) |
+| P0-3 | Controle de acesso por papel | Feito | [PR #3](https://github.com/rafaelkremser/consertiva-api/pull/3) |
+| P0-4 | Limite de tentativas no login e no cadastro | Feito | [PR #4](https://github.com/rafaelkremser/consertiva-api/pull/4) |
+| P0-5 | `helmet`, CORS configurável e Swagger fora de produção | Feito | [PR #6](https://github.com/rafaelkremser/consertiva-api/pull/6) |
+| P0-6 | bcrypt com custo 12 e login com tempo constante | Feito | [PR #7](https://github.com/rafaelkremser/consertiva-api/pull/7) |
+| P0-7 | `start:prod` aplicando as migrations | Feito | [PR #8](https://github.com/rafaelkremser/consertiva-api/pull/8) |
 | P0-8 | Dependências vulneráveis | Feito | `ded7842` |
 
 **P0-5: `helmet`, CORS configurável e Swagger fora de produção.** Feito.
@@ -61,22 +61,22 @@ Plano para levar a API até a produção. É a referência única do que já foi
 
 - Swagger em `/api/docs` e o endpoint `GET /devices/:id` (`fdb7c76`).
 - Banco no Neon, com os branches `production` e `dev` (`b5f3958`, `32b8850`).
-- TypeScript 6.0, Prisma Client gerado no `postinstall` e editor usando o TypeScript do projeto ([PR #2](https://github.com/rafaelkremser/fastos-api/pull/2)).
+- TypeScript 6.0, Prisma Client gerado no `postinstall` e editor usando o TypeScript do projeto ([PR #2](https://github.com/rafaelkremser/consertiva-api/pull/2)).
 - Primeiros testes do projeto: unitários com jest e repositórios em memória em `test/`.
-- Cadastro com aprovação ([PR #13](https://github.com/rafaelkremser/fastos-api/pull/13)), detalhado abaixo.
-- A1, pedido do frontend: as listas de clientes, aparelhos do cliente e OS devolvem `meta: { page, perPage, totalCount }`, contado com os mesmos filtros da página ([PR #14](https://github.com/rafaelkremser/fastos-api/pull/14)). Testado contra o banco real: 23 clientes deram 20 na primeira página e `totalCount` 23; a busca e o filtro de status contaram só o que encontram.
-- A6, pedido do frontend: excluir cliente ou aparelho que tem OS responde 409, e excluir um cliente sem OS apaga os aparelhos dele na mesma transação ([PR #15](https://github.com/rafaelkremser/fastos-api/pull/15)). Antes, os três casos davam 500, porque o banco recusa apagar registro referenciado e os casos de uso não verificavam. Testado contra o banco real antes e depois da correção.
-- A2, pedido do frontend: a lista de OS devolve um resumo de cada uma, com nome e telefone do cliente, tipo, marca e modelo do aparelho e o nome do técnico, lidos na mesma consulta; ganhou o filtro `number`; e o filtro `status` passou a ser validado, respondendo 400 em vez de 500 ([PR #16](https://github.com/rafaelkremser/fastos-api/pull/16)). Testado contra o banco real.
-- A3, pedido do frontend: `GET /users` lista a equipe da loja em ordem alfabética, com filtro `role` (por exemplo, só técnicos), sem paginação ([PR #18](https://github.com/rafaelkremser/fastos-api/pull/18)). Testado contra o banco real, inclusive com atendente vendo a lista e recebendo 403 ao tentar criar alguém.
+- Cadastro com aprovação ([PR #13](https://github.com/rafaelkremser/consertiva-api/pull/13)), detalhado abaixo.
+- A1, pedido do frontend: as listas de clientes, aparelhos do cliente e OS devolvem `meta: { page, perPage, totalCount }`, contado com os mesmos filtros da página ([PR #14](https://github.com/rafaelkremser/consertiva-api/pull/14)). Testado contra o banco real: 23 clientes deram 20 na primeira página e `totalCount` 23; a busca e o filtro de status contaram só o que encontram.
+- A6, pedido do frontend: excluir cliente ou aparelho que tem OS responde 409, e excluir um cliente sem OS apaga os aparelhos dele na mesma transação ([PR #15](https://github.com/rafaelkremser/consertiva-api/pull/15)). Antes, os três casos davam 500, porque o banco recusa apagar registro referenciado e os casos de uso não verificavam. Testado contra o banco real antes e depois da correção.
+- A2, pedido do frontend: a lista de OS devolve um resumo de cada uma, com nome e telefone do cliente, tipo, marca e modelo do aparelho e o nome do técnico, lidos na mesma consulta; ganhou o filtro `number`; e o filtro `status` passou a ser validado, respondendo 400 em vez de 500 ([PR #16](https://github.com/rafaelkremser/consertiva-api/pull/16)). Testado contra o banco real.
+- A3, pedido do frontend: `GET /users` lista a equipe da loja em ordem alfabética, com filtro `role` (por exemplo, só técnicos), sem paginação ([PR #18](https://github.com/rafaelkremser/consertiva-api/pull/18)). Testado contra o banco real, inclusive com atendente vendo a lista e recebendo 403 ao tentar criar alguém.
 - Loja de demonstração para testes manuais: `npm run seed:dev`, com a API rodando, cria a loja `oficina-demo` com dono, técnico e atendente, 24 clientes, 14 aparelhos e 12 OS em todos os status, passando pela própria API. Numa API com aprovação, a loja fica pendente até `npm run tenants:activate -- oficina-demo`; rodar de novo numa loja com dados não muda nada. Os logins ficam no começo de `scripts/seed-dev.mjs`.
-- A9, aviso ao cliente ([PR #19](https://github.com/rafaelkremser/fastos-api/pull/19)), detalhado abaixo.
-- A4, métricas para o dashboard ([PR #20](https://github.com/rafaelkremser/fastos-api/pull/20)), e A13, por técnico e por etapa ([PR #21](https://github.com/rafaelkremser/fastos-api/pull/21)), detalhados abaixo.
-- A8, pedido do frontend: editar a OS não muda mais o técnico ([PR #22](https://github.com/rafaelkremser/fastos-api/pull/22)).
+- A9, aviso ao cliente ([PR #19](https://github.com/rafaelkremser/consertiva-api/pull/19)), detalhado abaixo.
+- A4, métricas para o dashboard ([PR #20](https://github.com/rafaelkremser/consertiva-api/pull/20)), e A13, por técnico e por etapa ([PR #21](https://github.com/rafaelkremser/consertiva-api/pull/21)), detalhados abaixo.
+- A8, pedido do frontend: editar a OS não muda mais o técnico ([PR #22](https://github.com/rafaelkremser/consertiva-api/pull/22)).
   - **O problema:** o técnico pode editar a OS, e a edição aceitava `technicianId`. Assim ele conseguia se atribuir a uma OS sem passar pela rota de atribuição, que é só de dono e administrador, e sem nada no histórico. A edição nem conferia se o técnico era da mesma loja.
   - **A correção:** o campo saiu da validação e do caso de uso da edição, e um `technicianId` enviado é descartado. O técnico só muda pela rota de atribuição, que confere a loja e grava no histórico.
   - **Testes:** o caso de uso da edição ganhou testes (mantém o técnico, recusa OS de outra loja, avisa quando a OS não existe). Um teste da rota confere que o `technicianId` do corpo não chega ao caso de uso; com o campo de volta na validação, ele falha.
   - **Efeito colateral:** tirar o técnico de uma OS deixou de ser possível. O frontend não oferece isso; se precisar, a rota de atribuição passa a aceitar "nenhum", com registro no histórico.
-- A12, pedido do frontend: tirar alguém da equipe e mudar o papel ([PR #25](https://github.com/rafaelkremser/fastos-api/pull/25)).
+- A12, pedido do frontend: tirar alguém da equipe e mudar o papel ([PR #25](https://github.com/rafaelkremser/consertiva-api/pull/25)).
   - **Rotas:** `PATCH /users/:id/active` (`{ isActive }`) e `PATCH /users/:id/role` (`{ role }`), só para dono e administrador.
   - **Quem mexe em quem:** a mesma regra da criação de usuários. O dono mexe em administradores, técnicos e atendentes; o administrador, só em técnicos e atendentes, e não promove ninguém a administrador. Ninguém mexe no dono nem em si mesmo, para a loja não ficar sem quem a administre.
   - **Efeito:** quem é desativado não entra mais e tem a renovação do token recusada. O papel novo chega na próxima renovação. As duas coisas valem em até 15 minutos, o tempo do token de acesso. As OS e o histórico da pessoa ficam como estavam, e ela deixa de poder receber OS novas (a atribuição recusa quem está desativado).
@@ -85,7 +85,7 @@ Plano para levar a API até a produção. É a referência única do que já foi
     - nos de ponta a ponta, uma pessoa desativada não entra, não renova o token e não recebe OS, e volta a entrar depois de reativada;
     - o papel novo vale na próxima renovação;
     - as duas rotas entraram no teste de isolamento entre lojas.
-- A11, pedido do frontend: trocar a própria senha, e redefinir a de quem esqueceu ([PR #26](https://github.com/rafaelkremser/fastos-api/pull/26)).
+- A11, pedido do frontend: trocar a própria senha, e redefinir a de quem esqueceu ([PR #26](https://github.com/rafaelkremser/consertiva-api/pull/26)).
   - **`PATCH /user/password`** (`{ currentPassword, newPassword }`), para todos os papéis.
     - A pessoa prova que sabe a senha atual; a nova tem pelo menos 6 caracteres, como na criação.
     - Senha atual errada responde 403, e não 401: para o frontend, 401 é token vencido, que ele renovaria e tentaria de novo.
@@ -95,7 +95,7 @@ Plano para levar a API até a produção. É a referência única do que já foi
     - unitários da troca e da redefinição;
     - nos de ponta a ponta: senha atual errada (403), senha curta (400), e a antiga parando de valer;
     - contra um banco temporário: a troca pela tela do frontend, e o comando de redefinir, com login usando a senha temporária.
-- A10, pedido do frontend: o e-mail não diferencia maiúsculas e minúsculas (branch `feat/email-case`).
+- A10, pedido do frontend: o e-mail não diferencia maiúsculas e minúsculas ([PR #27](https://github.com/rafaelkremser/consertiva-api/pull/27)).
   - **Antes:** "Ana@loja.com" e "ana@loja.com" eram duas contas diferentes, e o login só entrava com o e-mail escrito igual ao cadastro.
   - **Agora:** o e-mail é guardado e procurado em minúsculas e sem espaços nas pontas (`normalizeEmail`). Vale para o cadastro da loja (o e-mail dela e o do dono), a criação de usuário, o login e o comando de redefinir senha.
   - **No banco:**
@@ -140,10 +140,10 @@ Plano para levar a API até a produção. É a referência única do que já foi
 
 | # | Item | Status | Onde |
 |---|---|---|---|
-| P1-1 | Refresh token (acesso de 15 min, renovação de 7 dias) | Feito | [PR #9](https://github.com/rafaelkremser/fastos-api/pull/9) |
-| P1-2 | Transações nos fluxos que gravam mais de um registro | Feito | [PR #10](https://github.com/rafaelkremser/fastos-api/pull/10) |
-| P1-3 | Itens da OS carregados junto com a OS | Feito | [PR #11](https://github.com/rafaelkremser/fastos-api/pull/11) |
-| P1-4 | Numeração da OS sem duplicar | Feito | [PR #12](https://github.com/rafaelkremser/fastos-api/pull/12) |
+| P1-1 | Refresh token (acesso de 15 min, renovação de 7 dias) | Feito | [PR #9](https://github.com/rafaelkremser/consertiva-api/pull/9) |
+| P1-2 | Transações nos fluxos que gravam mais de um registro | Feito | [PR #10](https://github.com/rafaelkremser/consertiva-api/pull/10) |
+| P1-3 | Itens da OS carregados junto com a OS | Feito | [PR #11](https://github.com/rafaelkremser/consertiva-api/pull/11) |
+| P1-4 | Numeração da OS sem duplicar | Feito | [PR #12](https://github.com/rafaelkremser/consertiva-api/pull/12) |
 
 **P1-1: refresh token.** Feito.
 - **Login:** devolve dois tokens no corpo da resposta: o de acesso (`access_token`, 15 minutos) e o de renovação (`refresh_token`, 7 dias). Antes havia um só, de 7 dias.
@@ -179,12 +179,12 @@ Plano para levar a API até a produção. É a referência única do que já foi
 
 | # | Item | Status |
 |---|---|---|
-| P2-1 | Definir a hospedagem da API | Feito: Fly.io em São Paulo, com os arquivos do deploy no [PR #22](https://github.com/rafaelkremser/fastos-api/pull/22) |
+| P2-1 | Definir a hospedagem da API | Feito: Fly.io em São Paulo, com os arquivos do deploy no [PR #22](https://github.com/rafaelkremser/consertiva-api/pull/22) |
 | P2-2 | Logs estruturados (Pino), com um ID por requisição | Pendente |
 | P2-3 | `GET /health` para o host monitorar a API | Feito (detalhado abaixo) |
 | P2-4 | Monitoramento de erros (Sentry) | Pendente |
 | P2-5 | Testes de ponta a ponta contra banco: cadastro e login, isolamento entre lojas, OS completa, papéis | Feito, em [`test/e2e`](../test/e2e) (detalhado abaixo) |
-| P2-6 | Dockerfile e docker-compose de produção | Feito: o `Dockerfile` veio com o deploy ([PR #22](https://github.com/rafaelkremser/fastos-api/pull/22)). Não há docker-compose de produção: o Fly roda a imagem e o banco é o Neon |
+| P2-6 | Dockerfile e docker-compose de produção | Feito: o `Dockerfile` veio com o deploy ([PR #22](https://github.com/rafaelkremser/consertiva-api/pull/22)). Não há docker-compose de produção: o Fly roda a imagem e o banco é o Neon |
 | P2-7 | CI no GitHub Actions: build, testes, `prisma validate`, `npm audit --omit=dev` | Pendente |
 
 **P2-3: rota de saúde.** Feito.
@@ -310,7 +310,7 @@ Feita em 2026-12-14. A loja `demo` (`demo.consertiva.com.br`) é pública: as co
 
 ## Checklist do primeiro deploy
 
-Desde o [PR #22](https://github.com/rafaelkremser/fastos-api/pull/22) estão prontos:
+Desde o [PR #22](https://github.com/rafaelkremser/consertiva-api/pull/22) estão prontos:
 - os arquivos (`Dockerfile`, `.dockerignore`, `fly.toml`, `scripts/fly-secrets.mjs`);
 - o passo a passo, em [`docs/deploy.md`](deploy.md);
 - o ensaio, em 2026-10-31, contra uma cópia do `production`: as migrations que faltavam aplicaram, a API subiu só com as dependências de produção, o CORS recusou um site de fora, a loja nova nasceu pendente, o Swagger ficou desligado e os comandos de aprovação funcionaram.
@@ -384,6 +384,7 @@ Cada item abaixo é marcado quando o deploy acontecer.
 | 2026-12-14 | A rota de saúde consulta o banco e responde 503 quando ele não responde em 3 segundos | Sem banco, a API não atende ninguém; o Fly precisa saber disso para não dar por concluído um deploy que não funciona | Responder só que o processo está de pé; mostrar na resposta o motivo da falha |
 | 2026-10-31 | `api.consertiva.com.br` sem o proxy do Cloudflare | O Fly emite o certificado e já é o proxy na frente da API; com os dois, o `TRUST_PROXY_HOPS` e o limite de tentativas ficariam mais frágeis | Passar a API pelo Cloudflare também |
 | 2026-10-31 | Segredos de produção enviados por script (`npm run fly:secrets`), que gera as chaves JWT e lê as URLs do Neon | Nenhum valor aparece na tela, no histórico do terminal ou na conversa | Copiar as URLs do painel do Neon e colar no `fly secrets set` |
+| 2026-12-14 | Repositórios renomeados para `consertiva-api` e `consertiva-web` | O produto se chama Consertiva desde 2026-10-31, e os repositórios ficam à vista de quem avalia o projeto. O GitHub redireciona os endereços antigos, inclusive os dos PRs | Manter `fastos-api` e `fastos-web` |
 
 ### Matriz de papéis
 

@@ -4,7 +4,7 @@ Passo a passo para pôr a Consertiva no ar e para os deploys seguintes. O que fa
 
 | Peça | Onde | Endereço |
 |---|---|---|
-| Front | Cloudflare Workers, só os arquivos do build (repositório `fastos-web`) | `consertiva.com.br` e `*.consertiva.com.br` |
+| Front | Cloudflare Workers, só os arquivos do build (repositório `consertiva-web`) | `consertiva.com.br` e `*.consertiva.com.br` |
 | API | Fly.io, em São Paulo (`gru`), com o `Dockerfile` e o `fly.toml` deste repositório | `api.consertiva.com.br` |
 | Banco | Neon, branch `production` | — |
 
@@ -15,7 +15,7 @@ Passo a passo para pôr a Consertiva no ar e para os deploys seguintes. O que fa
 O dono do projeto cria as contas e faz os logins. Os programas guardam o acesso nesta máquina.
 
 1. **Fly.io:** conta com cartão. No Windows, instale o CLI no PowerShell com `iwr https://fly.io/install.ps1 -useb | iex` e entre com `fly auth login`.
-2. **Cloudflare:** a conta e o domínio `consertiva.com.br` existem desde 2026-10-31, com os servidores de DNS do Cloudflare. No `fastos-web`, entre com `npx wrangler login`.
+2. **Cloudflare:** a conta e o domínio `consertiva.com.br` existem desde 2026-10-31, com os servidores de DNS do Cloudflare. No `consertiva-web`, entre com `npx wrangler login`.
 3. **Neon:** o CLI com login, o mesmo dos testes de ponta a ponta do front.
 
 ### API no Fly.io
