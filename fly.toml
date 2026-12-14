@@ -27,6 +27,17 @@ primary_region = "gru"
   auto_start_machines = true
   min_machines_running = 0
 
+  # Fly calls GET /health on a running machine: 200 when the API reaches the
+  # database, 503 when it does not. A deploy waits for it to pass and fails
+  # if it does not. The checks run only while the machine is up, so they do
+  # not keep it, or Neon, awake
+  [[http_service.checks]]
+    grace_period = "15s"
+    interval = "30s"
+    timeout = "5s"
+    method = "GET"
+    path = "/health"
+
 [[vm]]
   size = "shared-cpu-1x"
   memory = "512mb"

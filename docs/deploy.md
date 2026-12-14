@@ -46,11 +46,12 @@ Na pasta do front: `npm run deploy`. Ele gera o build com o `.env.production` (a
 
 ## Conferir depois do primeiro deploy
 
-1. `https://consertiva.com.br` abre o cadastro. Cadastre uma loja de teste; ela nasce aguardando aprovação.
-2. Libere a loja: `fly ssh console -C "node /app/dist/infra/cli/tenants activate <endereço>"`. Se a máquina estiver parada, rode `fly machine start` antes.
-3. Entre em `https://<endereço>.consertiva.com.br`, abra uma OS e recarregue a página (a sessão deve continuar).
-4. **A CSP do front só avisa por enquanto** (`Content-Security-Policy-Report-Only` no `public/_headers`). Procure violações no console do navegador. Sem nenhuma, troque para `Content-Security-Policy` e publique o front de novo.
-5. Marque os itens do checklist no roadmap e crie a branch `dev` no git.
+1. `https://api.consertiva.com.br/health` responde `{"status":"ok"}`. Um 503 quer dizer que a API não alcança o banco: veja o motivo em `fly logs`.
+2. `https://consertiva.com.br` abre o cadastro. Cadastre uma loja de teste; ela nasce aguardando aprovação.
+3. Libere a loja: `fly ssh console -C "node /app/dist/infra/cli/tenants activate <endereço>"`. Se a máquina estiver parada, rode `fly machine start` antes.
+4. Entre em `https://<endereço>.consertiva.com.br`, abra uma OS e recarregue a página (a sessão deve continuar).
+5. **A CSP do front só avisa por enquanto** (`Content-Security-Policy-Report-Only` no `public/_headers`). Procure violações no console do navegador. Sem nenhuma, troque para `Content-Security-Policy` e publique o front de novo.
+6. Marque os itens do checklist no roadmap e crie a branch `dev` no git.
 
 ## Deploys seguintes
 
