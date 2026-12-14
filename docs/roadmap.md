@@ -20,11 +20,11 @@ Plano para levar a API até a produção. É a referência única do que já foi
 |---|:-:|:-:|
 | P0: bloqueadores de deploy | 8 | 8 |
 | P1: quebra ou vaza em produção | 4 | 4 |
-| P2: operação | 3 | 7 |
+| P2: operação | 4 | 7 |
 | P3: escala e LGPD | 0 | 5 |
 | Assinatura | 0 | 6 |
 
-**Próximo:** o primeiro deploy (F7 no roadmap do frontend, com o checklist abaixo), que espera a conta no Fly.io. Antes do primeiro cliente, ainda o P2-3 (rota de saúde) e o P2-4 (monitoramento de erros). Os pedidos do frontend à API ficam no roadmap do `fastos-web`, e cada um vira um PR aqui.
+**Próximo:** a loja demo para recrutadores e o primeiro deploy (F7 no roadmap do frontend, com o checklist abaixo), que espera a conta no Fly.io. Antes do primeiro cliente, ainda o P2-4 (monitoramento de erros). Os pedidos do frontend à API ficam no roadmap do `consertiva-web`, e cada um vira um PR aqui.
 
 ## P0: bloqueadores de deploy
 
@@ -181,11 +181,17 @@ Plano para levar a API até a produção. É a referência única do que já foi
 |---|---|---|
 | P2-1 | Definir a hospedagem da API | Feito: Fly.io em São Paulo, com os arquivos do deploy no [PR #22](https://github.com/rafaelkremser/fastos-api/pull/22) |
 | P2-2 | Logs estruturados (Pino), com um ID por requisição | Pendente |
-| P2-3 | `GET /health` para o host monitorar a API | Pendente |
+| P2-3 | `GET /health` para o host monitorar a API | Feito (detalhado abaixo) |
 | P2-4 | Monitoramento de erros (Sentry) | Pendente |
 | P2-5 | Testes de ponta a ponta contra banco: cadastro e login, isolamento entre lojas, OS completa, papéis | Feito, em [`test/e2e`](../test/e2e) (detalhado abaixo) |
 | P2-6 | Dockerfile e docker-compose de produção | Feito: o `Dockerfile` veio com o deploy ([PR #22](https://github.com/rafaelkremser/fastos-api/pull/22)). Não há docker-compose de produção: o Fly roda a imagem e o banco é o Neon |
 | P2-7 | CI no GitHub Actions: build, testes, `prisma validate`, `npm audit --omit=dev` | Pendente |
+
+**P2-3: rota de saúde.** Feito.
+
+- **`GET /health`:** pública, sem token. Responde 200 `{ "status": "ok" }` quando a API consegue um `SELECT 1` no banco em até 3 segundos, e 503 quando não consegue. O motivo da falha vai para o log, não para a resposta.
+- **No `fly.toml`:** o Fly chama a rota a cada 30 segundos, com 15 segundos de folga na subida, e um deploy só termina com ela passando. As chamadas só acontecem com a máquina ligada, então não a mantêm acordada, nem o Neon.
+- **Testes:** os de unidade cobrem o 503 com o banco recusando e com o banco sem responder; o de ponta a ponta, o 200 contra o banco real e sem token.
 
 **P2-5: testes de ponta a ponta.** Feito.
 
@@ -193,7 +199,7 @@ Plano para levar a API até a produção. É a referência única do que já foi
   - cria um branch temporário do Neon a partir do `dev` e aplica as migrations nele;
   - roda os testes de `test/e2e`, cada arquivo com a API inteira (o `AppModule`, como o `main.ts` sobe), e cada teste com lojas novas;
   - apaga o branch no fim. Se o script parar no meio, o branch expira em duas horas.
-- **O que é testado** (73 testes, uns 40 segundos):
+- **O que é testado** (92 testes, uns 30 segundos):
   - **cadastro e login:** cadastro, login, a renovação do token, senha errada, loja que não existe, endereço em uso, e a mesma pessoa dona de duas lojas, cada uma com a sua senha;
   - **loja aguardando aprovação:** com `TENANT_AUTO_APPROVAL` desligado, o login responde 403 até a loja ser liberada;
   - **isolamento entre lojas:**
@@ -202,7 +208,8 @@ Plano para levar a API até a produção. É a referência única do que já foi
     - a lista de aparelhos de um cliente da B volta vazia, como para um cliente que não existe;
     - as listas e as métricas da A só mostram o que é dela;
   - **a OS completa:** numeração por loja, itens, desconto, técnico, os dois avisos, a entrega, o histórico e o faturamento no Início;
-  - **os papéis:** cada rota da matriz para dono, administrador, técnico e atendente, e o 401 sem sessão.
+  - **os papéis:** cada rota da matriz para dono, administrador, técnico e atendente, e o 401 sem sessão;
+  - **a rota de saúde e a loja demo:** detalhadas no P2-3 e em "Loja demo para recrutadores".
 - **Prova:** com a conferência de loja desligada de propósito na leitura da OS, o teste de isolamento falhou.
 - **Regra para rotas novas:** toda rota que recebe um ID entra na lista de `test/e2e/tenant-isolation.e2e-spec.ts`. Como o isolamento entre lojas é só da aplicação (sem RLS no banco), é esse teste que o compensa.
 - **Os testes não usam o `.env`:** eles exigem o banco temporário (sem ele, param na hora) e geram um par de chaves JWT próprio.
@@ -374,6 +381,7 @@ Cada item abaixo é marcado quando o deploy acontecer.
 | 2026-10-20 | CORS por lista de origens, com curinga de um nível de subdomínio; lista vazia bloqueia tudo | Cada loja chama a API do próprio subdomínio; esquecer a variável deixa a API fechada, não aberta | Liberar qualquer origem |
 | 2026-10-31 | O produto passa a se chamar Consertiva, no domínio `consertiva.com.br` (as lojas em `loja.consertiva.com.br`) | O `fastos.com.br` tem dono, e o domínio aparece no endereço de toda loja. Os motivos e os nomes descartados estão no roadmap do frontend. As decisões anteriores citam `fastos.com` como exemplo; as pastas e os repositórios continuam `fastos-api` e `fastos-web` | Manter FastOS com um domínio alternativo |
 | 2026-10-31 | API no Fly.io (`gru`), uma máquina de 512 MB que para sozinha sem uso, com as migrations no `release_command` | Custa poucos dólares por mês sem clientes; se uma migration falhar, a versão em uso continua no ar. A máquina passa a ficar sempre ligada quando as lojas usarem todo dia | Migrations no `start:prod` (cada máquina tentaria aplicar ao subir); máquina sempre ligada desde já |
+| 2026-12-14 | A rota de saúde consulta o banco e responde 503 quando ele não responde em 3 segundos | Sem banco, a API não atende ninguém; o Fly precisa saber disso para não dar por concluído um deploy que não funciona | Responder só que o processo está de pé; mostrar na resposta o motivo da falha |
 | 2026-10-31 | `api.consertiva.com.br` sem o proxy do Cloudflare | O Fly emite o certificado e já é o proxy na frente da API; com os dois, o `TRUST_PROXY_HOPS` e o limite de tentativas ficariam mais frágeis | Passar a API pelo Cloudflare também |
 | 2026-10-31 | Segredos de produção enviados por script (`npm run fly:secrets`), que gera as chaves JWT e lê as URLs do Neon | Nenhum valor aparece na tela, no histórico do terminal ou na conversa | Copiar as URLs do painel do Neon e colar no `fly secrets set` |
 

@@ -46,6 +46,9 @@ import { GetRevenueMetricsController } from './controllers/get-revenue-metrics.c
 import { GetTechnicianMetricsController } from './controllers/get-technician-metrics.controller'
 import { GetStageTimesController } from './controllers/get-stage-times.controller'
 
+// Health
+import { HealthController } from './controllers/health.controller'
+
 // Account Use Cases
 import { RegisterTenantUseCase } from '@/domain/account/application/use-cases/register-tenant'
 import { AuthenticateUserUseCase } from '@/domain/account/application/use-cases/authenticate-user'
@@ -134,6 +137,8 @@ import { GetStageTimesUseCase } from '@/domain/service-order/application/use-cas
     GetRevenueMetricsController,
     GetTechnicianMetricsController,
     GetStageTimesController,
+    // Health
+    HealthController,
   ],
   providers: [
     // Account Use Cases
