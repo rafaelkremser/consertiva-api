@@ -19,7 +19,7 @@ import { ServiceOrderPresenter } from '../presenters/service-order-presenter'
 const createServiceOrderBodySchema = z.object({
   customerId: z.string().uuid(),
   deviceId: z.string().uuid(),
-  problemDescription: z.string().min(10),
+  problemDescription: z.string().trim().min(1),
   priority: z.enum(['LOW', 'NORMAL', 'HIGH', 'URGENT']).optional(),
   estimatedDate: z.coerce.date().optional(),
   internalNotes: z.string().optional(),

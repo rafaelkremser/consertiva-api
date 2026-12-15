@@ -22,7 +22,7 @@ import { ServiceOrderPresenter } from '../presenters/service-order-presenter'
 // Fields not listed are dropped, technicianId among them: a technician can
 // edit, but only the owner and admins assign, through PATCH .../technician
 const editServiceOrderBodySchema = z.object({
-  problemDescription: z.string().min(10).optional(),
+  problemDescription: z.string().trim().min(1).optional(),
   diagnosis: z.string().optional().nullable(),
   solution: z.string().optional().nullable(),
   priority: z.enum(['LOW', 'NORMAL', 'HIGH', 'URGENT']).optional(),

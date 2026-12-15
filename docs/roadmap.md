@@ -107,6 +107,10 @@ Plano para levar a API até a produção. É a referência única do que já foi
     - de ponta a ponta: cadastro com maiúsculas guardado em minúsculas, login com outra combinação, e 409 para a loja e para o colega repetidos com outra caixa;
     - ensaio da migration num branch temporário do `dev`, com e-mails misturados e um par repetido: parou mostrando os dois ids; sem o par, converteu tudo; o banco recusou um e-mail novo com maiúsculas; e o `prisma migrate diff` não viu diferença para o schema;
     - os testes de ponta a ponta também numa cópia do `production`, onde as cinco migrations pendentes aplicaram sem erro.
+- A15, pedido do frontend em 2026-12-15: o problema relatado da OS perdeu o mínimo de 10 caracteres, ao abrir e ao editar.
+  - **Antes:** "Não liga", o relato mais comum, tem 8 caracteres e era recusado.
+  - **Agora:** o texto só não pode ficar vazio, e os espaços nas pontas saem.
+  - **Teste de ponta a ponta:** "Não liga" entra ao abrir a OS, "Sem som" entra ao editar, e um texto só com espaços dá 400 nos dois.
 
 **A4 e A13: métricas.** Feito.
 - **`GET /metrics/operations`,** para todos os papéis: OS por status (todos os status, os vazios com zero), em andamento (de "Aberta" a "Aguardando peças", `ACTIVE_STATUSES`), atrasadas (em andamento com a previsão antes de hoje), prontas para retirada e esperando aviso.
@@ -199,7 +203,7 @@ Plano para levar a API até a produção. É a referência única do que já foi
   - cria um branch temporário do Neon a partir do `dev` e aplica as migrations nele;
   - roda os testes de `test/e2e`, cada arquivo com a API inteira (o `AppModule`, como o `main.ts` sobe), e cada teste com lojas novas;
   - apaga o branch no fim. Se o script parar no meio, o branch expira em duas horas.
-- **O que é testado** (92 testes, uns 30 segundos):
+- **O que é testado** (93 testes, uns 30 segundos):
   - **cadastro e login:** cadastro, login, a renovação do token, senha errada, loja que não existe, endereço em uso, e a mesma pessoa dona de duas lojas, cada uma com a sua senha;
   - **loja aguardando aprovação:** com `TENANT_AUTO_APPROVAL` desligado, o login responde 403 até a loja ser liberada;
   - **isolamento entre lojas:**
@@ -207,7 +211,7 @@ Plano para levar a API até a produção. É a referência única do que já foi
     - são 18 tentativas, todas recusadas com 403 ou 404, e os registros da B continuam iguais;
     - a lista de aparelhos de um cliente da B volta vazia, como para um cliente que não existe;
     - as listas e as métricas da A só mostram o que é dela;
-  - **a OS completa:** numeração por loja, itens, desconto, técnico, os dois avisos, a entrega, o histórico e o faturamento no Início;
+  - **a OS completa:** numeração por loja, o problema relatado curto (A15), itens, desconto, técnico, os dois avisos, a entrega, o histórico e o faturamento no Início;
   - **os papéis:** cada rota da matriz para dono, administrador, técnico e atendente, e o 401 sem sessão;
   - **a rota de saúde e a loja demo:** detalhadas no P2-3 e em "Loja demo para recrutadores".
 - **Prova:** com a conferência de loja desligada de propósito na leitura da OS, o teste de isolamento falhou.
@@ -386,6 +390,7 @@ Cada item abaixo é marcado quando o deploy acontecer.
 | 2026-10-31 | Segredos de produção enviados por script (`npm run fly:secrets`), que gera as chaves JWT e lê as URLs do Neon | Nenhum valor aparece na tela, no histórico do terminal ou na conversa | Copiar as URLs do painel do Neon e colar no `fly secrets set` |
 | 2026-12-14 | Repositórios renomeados para `consertiva-api` e `consertiva-web` | O produto se chama Consertiva desde 2026-10-31, e os repositórios ficam à vista de quem avalia o projeto. O GitHub redireciona os endereços antigos, inclusive os dos PRs | Manter `fastos-api` e `fastos-web` |
 | 2026-12-14 | Commits direto na `main`, sem branch por tarefa nem PR | Pedido do dono do projeto, que trabalha sozinho: a branch e o PR só atrasavam. O deploy continua manual (`fly deploy` e `npm run deploy`), então um commit na `main` não vai sozinho para produção. A branch `dev` prevista para o primeiro deploy volta a ser decidida nele | Manter a branch curta e o PR por tarefa, o fluxo usado desde 2026-10-14 |
+| 2026-12-15 | O problema relatado da OS só precisa não estar vazio, sem mínimo de caracteres | Pedido do dono do projeto: "Não liga", o relato mais comum, tem 8 caracteres e era recusado pelo mínimo de 10 | Um mínimo menor, como 3 caracteres |
 
 ### Matriz de papéis
 

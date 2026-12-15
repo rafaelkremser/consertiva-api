@@ -26,6 +26,29 @@ describe('A service order from check-in to delivery', () => {
     expect(otherFirst.serviceOrder.number).toBe(1)
   })
 
+  // "Não liga" says it all; only an empty description is refused
+  it('should take a short description of the problem, but not a blank one', async () => {
+    const store = await openStore(app)
+    const { customer, device, serviceOrder } = await createServiceOrder(
+      store.as,
+    )
+    const order = { customerId: customer.id, deviceId: device.id }
+    const path = `/service-orders/${serviceOrder.id}`
+
+    const { body } = await store.as
+      .post('/service-orders')
+      .send({ ...order, problemDescription: '  Não liga  ' })
+      .expect(201)
+    expect(body.serviceOrder.problemDescription).toBe('Não liga')
+    await store.as
+      .post('/service-orders')
+      .send({ ...order, problemDescription: '   ' })
+      .expect(400)
+
+    await store.as.put(path).send({ problemDescription: 'Sem som' }).expect(200)
+    await store.as.put(path).send({ problemDescription: ' ' }).expect(400)
+  })
+
   it('should go through items, technician, notices and delivery', async () => {
     const store = await openStore(app)
     const technician = await addTeamMember(app, store, 'TECHNICIAN')
