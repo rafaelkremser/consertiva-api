@@ -11,6 +11,12 @@ import {
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger'
 import { z } from 'zod'
 import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe'
+import {
+  amountSchema,
+  fitsItemTotal,
+  MAX_AMOUNT,
+  quantitySchema,
+} from '@/infra/http/schemas/amounts'
 import { CurrentUser } from '@/infra/auth/current-user.decorator'
 import { UserPayload } from '@/infra/auth/jwt.strategy'
 import { Roles } from '@/infra/auth/roles.decorator'
@@ -19,12 +25,17 @@ import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
 import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { ServiceOrderItemPresenter } from '../presenters/service-order-item-presenter'
 
-const addItemBodySchema = z.object({
-  type: z.enum(['SERVICE', 'PART', 'OTHER']),
-  description: z.string().min(1),
-  quantity: z.number().min(1),
-  unitPrice: z.number().min(0),
-})
+const addItemBodySchema = z
+  .object({
+    type: z.enum(['SERVICE', 'PART', 'OTHER']),
+    description: z.string().min(1),
+    quantity: quantitySchema,
+    unitPrice: amountSchema,
+  })
+  .refine((item) => fitsItemTotal(item.quantity, item.unitPrice), {
+    message: `The item's total must be at most ${MAX_AMOUNT}`,
+    path: ['unitPrice'],
+  })
 
 const bodyValidationPipe = new ZodValidationPipe(addItemBodySchema)
 

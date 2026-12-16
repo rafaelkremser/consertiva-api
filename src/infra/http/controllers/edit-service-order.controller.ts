@@ -11,6 +11,7 @@ import {
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger'
 import { z } from 'zod'
 import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe'
+import { amountSchema } from '@/infra/http/schemas/amounts'
 import { CurrentUser } from '@/infra/auth/current-user.decorator'
 import { UserPayload } from '@/infra/auth/jwt.strategy'
 import { Roles } from '@/infra/auth/roles.decorator'
@@ -27,9 +28,9 @@ const editServiceOrderBodySchema = z.object({
   solution: z.string().optional().nullable(),
   priority: z.enum(['LOW', 'NORMAL', 'HIGH', 'URGENT']).optional(),
   estimatedDate: z.coerce.date().optional().nullable(),
-  estimatedCost: z.number().optional().nullable(),
-  finalCost: z.number().optional().nullable(),
-  discount: z.number().optional(),
+  estimatedCost: amountSchema.optional().nullable(),
+  finalCost: amountSchema.optional().nullable(),
+  discount: amountSchema.optional(),
   internalNotes: z.string().optional().nullable(),
   customerNotes: z.string().optional().nullable(),
 })

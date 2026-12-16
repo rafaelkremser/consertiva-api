@@ -71,6 +71,43 @@ describe('A service order from check-in to delivery', () => {
     await store.as.put(path).send({ problemDescription: ' ' }).expect(400)
   })
 
+  // Decimal(10, 2) holds up to 99,999,999.99, and the quantity is an Int:
+  // anything else would make the write fail with a 500
+  it('should refuse amounts the database cannot hold', async () => {
+    const store = await openStore(app)
+    const { serviceOrder } = await createServiceOrder(store.as)
+    const path = `/service-orders/${serviceOrder.id}`
+    const item = { type: 'PART', description: 'Tela' }
+
+    await store.as
+      .post(`${path}/items`)
+      .send({ ...item, quantity: 1.5, unitPrice: 100 })
+      .expect(400)
+    await store.as
+      .post(`${path}/items`)
+      .send({ ...item, quantity: 1, unitPrice: 100_000_000 })
+      .expect(400)
+    await store.as
+      .post(`${path}/items`)
+      .send({ ...item, quantity: 3, unitPrice: 33_333_333.34 })
+      .expect(400)
+    await store.as
+      .post(`${path}/items`)
+      .send({ ...item, quantity: 3, unitPrice: 33_333_333.33 })
+      .expect(201)
+
+    await store.as.put(path).send({ estimatedCost: 100_000_000 }).expect(400)
+    await store.as.put(path).send({ discount: -10 }).expect(400)
+    await store.as.put(path).send({ finalCost: 99_999_999.99 }).expect(200)
+
+    const { body } = await store.as.get(path).expect(200)
+    expect(body.serviceOrder.items).toHaveLength(1)
+    expect(body.serviceOrder.items[0].totalPrice).toBe(99_999_999.99)
+    expect(body.serviceOrder.estimatedCost).toBeNull()
+    expect(body.serviceOrder.discount).toBe(0)
+    expect(body.serviceOrder.finalCost).toBe(99_999_999.99)
+  })
+
   it('should go through items, technician, notices and delivery', async () => {
     const store = await openStore(app)
     const technician = await addTeamMember(app, store, 'TECHNICIAN')
