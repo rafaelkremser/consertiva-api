@@ -248,7 +248,6 @@ Hoje os primeiros clientes entram por contrato, com a loja liberada à mão. Est
 
 ## Limpeza contínua
 
-- O `README.md` descreve rotas e recursos que não existem, como Dashboard e `/auth/login`.
 - O ESLint não tem arquivo de configuração, então `npm run lint` não funciona.
 - O `.prettierrc` pede ponto e vírgula e linhas de 100, mas o código não usa ponto e vírgula e quebra em 80. Rodar o Prettier no projeto inteiro reformata arquivos sem motivo.
 - `class-transformer` e `class-validator` estão instalados sem uso; a validação é feita com Zod.
@@ -316,6 +315,11 @@ Feita em 2026-12-14, no commit [`ba9ec7d`](https://github.com/rafaelkremser/cons
 - **Testes:**
   - unitários: o dataset (datas antes do reset, histórico na ordem, totais, o que o tour precisa), o horário do reset, o agendador e as proteções;
   - de ponta a ponta: outra loja fica idêntica depois de dois resets, o reset desfaz o que visitantes fizeram, a sessão sobrevive ao reset, cada conta com o seu papel, os 403 e o 429.
+- **README e licença (2026-12-16):**
+  - o `README.md`, em português, e o `README.en.md` apresentam o projeto, a demo, a arquitetura, o isolamento entre lojas, os papéis, as rotas que existem de fato e como rodar;
+  - o GIF do começo do tour do dono fica em `docs/images/tour.gif`, igual ao do front, para cada repositório se apresentar sozinho;
+  - o `LICENSE` diz "todos os direitos reservados", em português e em inglês;
+  - o `npm run lint` e o `npm run format` ficaram de fora do README enquanto não funcionam (Limpeza contínua).
 
 ## Checklist do primeiro deploy
 
@@ -401,6 +405,7 @@ O primeiro deploy foi em 2026-12-16, e os itens marcados foram conferidos nele.
 | 2026-12-15 | O problema relatado da OS só precisa não estar vazio, sem mínimo de caracteres | Pedido do dono do projeto: "Não liga", o relato mais comum, tem 8 caracteres e era recusado pelo mínimo de 10 | Um mínimo menor, como 3 caracteres |
 | 2026-12-16 | Branch `dev` para o trabalho do dia a dia, e a `main` só com o que está em produção. Cada commit vai direto na `dev`, sem PR; a cada deploy, a `main` avança até ela (`git merge --ff-only dev`) e o deploy sai da `main`. A `dev` corresponde ao branch `dev` do Neon, e a `main`, ao projeto `consertiva-production` | Pedido do dono do projeto, como boa prática: a `main` mostra sempre o que está no ar, e dá para voltar a ela sem procurar o commit do último deploy | Continuar só com a `main`, que mistura o que está no ar com o que ainda não foi publicado |
 | 2026-12-16 | A OS pelo número numa rota própria, `GET /service-orders/number/:number`, que procura só na loja de quem pede | O número é o que a loja vê e fala com o cliente, e o subdomínio já diz qual é a loja. Uma rota à parte não precisa adivinhar se o parâmetro é um id ou um número | A mesma rota `/service-orders/:id` aceitar os dois; o filtro `?number=` da lista, que traz o resumo da OS, sem itens nem valores |
+| 2026-12-16 | Licença "todos os direitos reservados" (`LICENSE` e `"license": "UNLICENSED"`), com o código aberto para leitura e avaliação | O repositório é público para recrutadores avaliarem, mas a Consertiva é um produto, e uma licença aberta deixaria qualquer um usar o código num serviço concorrente | MIT ou outra licença aberta; nenhum arquivo de licença, que tem o mesmo efeito legal mas não diz nada a quem lê |
 
 ### Matriz de papéis
 
