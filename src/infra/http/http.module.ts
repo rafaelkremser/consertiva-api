@@ -33,6 +33,7 @@ import { FetchDevicesByCustomerController } from './controllers/fetch-devices-by
 // ServiceOrder Controllers
 import { CreateServiceOrderController } from './controllers/create-service-order.controller'
 import { GetServiceOrderController } from './controllers/get-service-order.controller'
+import { GetServiceOrderByNumberController } from './controllers/get-service-order-by-number.controller'
 import { FetchServiceOrdersController } from './controllers/fetch-service-orders.controller'
 import { EditServiceOrderController } from './controllers/edit-service-order.controller'
 import { ChangeServiceOrderStatusController } from './controllers/change-service-order-status.controller'
@@ -78,6 +79,7 @@ import { FetchDevicesByCustomerUseCase } from '@/domain/device/application/use-c
 // ServiceOrder Use Cases
 import { CreateServiceOrderUseCase } from '@/domain/service-order/application/use-cases/create-service-order'
 import { GetServiceOrderUseCase } from '@/domain/service-order/application/use-cases/get-service-order'
+import { GetServiceOrderByNumberUseCase } from '@/domain/service-order/application/use-cases/get-service-order-by-number'
 import { FetchServiceOrdersUseCase } from '@/domain/service-order/application/use-cases/fetch-service-orders'
 import { EditServiceOrderUseCase } from '@/domain/service-order/application/use-cases/edit-service-order'
 import { ChangeServiceOrderStatusUseCase } from '@/domain/service-order/application/use-cases/change-service-order-status'
@@ -124,6 +126,7 @@ import { GetStageTimesUseCase } from '@/domain/service-order/application/use-cas
     // ServiceOrder
     CreateServiceOrderController,
     GetServiceOrderController,
+    GetServiceOrderByNumberController,
     FetchServiceOrdersController,
     EditServiceOrderController,
     ChangeServiceOrderStatusController,
@@ -167,6 +170,7 @@ import { GetStageTimesUseCase } from '@/domain/service-order/application/use-cas
     // ServiceOrder Use Cases
     CreateServiceOrderUseCase,
     GetServiceOrderUseCase,
+    GetServiceOrderByNumberUseCase,
     FetchServiceOrdersUseCase,
     EditServiceOrderUseCase,
     ChangeServiceOrderStatusUseCase,

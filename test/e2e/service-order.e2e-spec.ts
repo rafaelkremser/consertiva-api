@@ -26,6 +26,28 @@ describe('A service order from check-in to delivery', () => {
     expect(otherFirst.serviceOrder.number).toBe(1)
   })
 
+  // The front's address for an order carries its number, not its id
+  it('should find an order by its number in the store', async () => {
+    const store = await openStore(app)
+    await createServiceOrder(store.as)
+    const second = await createServiceOrder(store.as)
+
+    const byNumber = (
+      await store.as.get('/service-orders/number/2').expect(200)
+    ).body
+    const byId = (
+      await store.as
+        .get(`/service-orders/${second.serviceOrder.id}`)
+        .expect(200)
+    ).body
+
+    expect(byNumber).toEqual(byId)
+    expect(byNumber.serviceOrder.number).toBe(2)
+    await store.as.get('/service-orders/number/3').expect(404)
+    await store.as.get('/service-orders/number/0').expect(400)
+    await store.as.get('/service-orders/number/abc').expect(400)
+  })
+
   // "Não liga" says it all; only an empty description is refused
   it('should take a short description of the problem, but not a blank one', async () => {
     const store = await openStore(app)

@@ -110,6 +110,10 @@ Plano para levar a API até a produção. É a referência única do que já foi
 - A15, pedido do frontend em 2026-12-15: o problema relatado da OS perdeu o mínimo de 10 caracteres, ao abrir e ao editar.
   - **Antes:** "Não liga", o relato mais comum, tem 8 caracteres e era recusado.
   - **Agora:** o texto só não pode ficar vazio, e os espaços nas pontas saem.
+- A16, pedido do frontend em 2026-12-16: `GET /service-orders/number/:number` traz a OS pelo número que a loja vê, para o endereço da tela da OS levar o número (`/service-orders/30`) no lugar do id.
+  - **Só entre as OS da loja de quem pede:** cada loja numera a partir de 1, então a OS de mesmo número de outra loja não é encontrada nem revelada (404).
+  - **As outras rotas da OS** (status, itens, histórico, edição) continuam recebendo o id, que vem na resposta.
+  - **Testes:** de unidade, de ponta a ponta (a resposta é igual à da busca pelo id, 404 para um número que não existe e 400 para 0 ou letras) e no isolamento entre lojas.
   - **Teste de ponta a ponta:** "Não liga" entra ao abrir a OS, "Sem som" entra ao editar, e um texto só com espaços dá 400 nos dois.
 
 **A4 e A13: métricas.** Feito.
@@ -203,15 +207,16 @@ Plano para levar a API até a produção. É a referência única do que já foi
   - cria um branch temporário do Neon a partir do `dev` e aplica as migrations nele;
   - roda os testes de `test/e2e`, cada arquivo com a API inteira (o `AppModule`, como o `main.ts` sobe), e cada teste com lojas novas;
   - apaga o branch no fim. Se o script parar no meio, o branch expira em duas horas.
-- **O que é testado** (93 testes, uns 30 segundos):
+- **O que é testado** (96 testes, uns 30 segundos):
   - **cadastro e login:** cadastro, login, a renovação do token, senha errada, loja que não existe, endereço em uso, e a mesma pessoa dona de duas lojas, cada uma com a sua senha;
   - **loja aguardando aprovação:** com `TENANT_AUTO_APPROVAL` desligado, o login responde 403 até a loja ser liberada;
   - **isolamento entre lojas:**
-    - a loja A tenta ler, editar, apagar ou usar pelo ID cada coisa da loja B: cliente, aparelho, OS, item, histórico, aviso, técnico;
-    - são 18 tentativas, todas recusadas com 403 ou 404, e os registros da B continuam iguais;
+    - a loja A tenta ler, editar, apagar ou usar pelo ID cada coisa da loja B: cliente, aparelho, OS, item, histórico, aviso, técnico, e a OS também pelo número;
+    - são 21 tentativas, todas recusadas com 403 ou 404, e os registros da B continuam iguais;
+    - as duas lojas têm uma OS número 1, e a A, pedindo esse número, recebe a dela;
     - a lista de aparelhos de um cliente da B volta vazia, como para um cliente que não existe;
     - as listas e as métricas da A só mostram o que é dela;
-  - **a OS completa:** numeração por loja, o problema relatado curto (A15), itens, desconto, técnico, os dois avisos, a entrega, o histórico e o faturamento no Início;
+  - **a OS completa:** numeração por loja, a busca pelo número (A16), o problema relatado curto (A15), itens, desconto, técnico, os dois avisos, a entrega, o histórico e o faturamento no Início;
   - **os papéis:** cada rota da matriz para dono, administrador, técnico e atendente, e o 401 sem sessão;
   - **a rota de saúde e a loja demo:** detalhadas no P2-3 e em "Loja demo para recrutadores".
 - **Prova:** com a conferência de loja desligada de propósito na leitura da OS, o teste de isolamento falhou.
@@ -395,6 +400,7 @@ O primeiro deploy foi em 2026-12-16, e os itens marcados foram conferidos nele.
 | 2026-12-15 | API no Fly em Ashburn, na Virgínia (`iad`), e o banco de produção num projeto próprio do Neon na mesma região (`consertiva-production`, `aws-us-east-1`). O desenvolvimento e os testes continuam no projeto de São Paulo | O Fly deixou de aceitar máquinas em São Paulo. Com a API e o banco juntos, cada consulta leva cerca de 1 ms, e a distância fica só entre o navegador e a API, uns 120 ms por chamada. Tudo continua no plano grátis. Os dados das lojas passam a ficar nos EUA, o que a política de privacidade vai ter de dizer (P3) | O Fly fora de São Paulo com o banco em São Paulo, a uns 120 ms em cada consulta, e várias por tela; o Cloud Run em São Paulo, que precisa de um balanceador pago (uns US$ 18 por mês) ou de um proxy na frente para atender no domínio próprio, e de um deploy refeito |
 | 2026-12-15 | O problema relatado da OS só precisa não estar vazio, sem mínimo de caracteres | Pedido do dono do projeto: "Não liga", o relato mais comum, tem 8 caracteres e era recusado pelo mínimo de 10 | Um mínimo menor, como 3 caracteres |
 | 2026-12-16 | Branch `dev` para o trabalho do dia a dia, e a `main` só com o que está em produção. Cada commit vai direto na `dev`, sem PR; a cada deploy, a `main` avança até ela (`git merge --ff-only dev`) e o deploy sai da `main`. A `dev` corresponde ao branch `dev` do Neon, e a `main`, ao projeto `consertiva-production` | Pedido do dono do projeto, como boa prática: a `main` mostra sempre o que está no ar, e dá para voltar a ela sem procurar o commit do último deploy | Continuar só com a `main`, que mistura o que está no ar com o que ainda não foi publicado |
+| 2026-12-16 | A OS pelo número numa rota própria, `GET /service-orders/number/:number`, que procura só na loja de quem pede | O número é o que a loja vê e fala com o cliente, e o subdomínio já diz qual é a loja. Uma rota à parte não precisa adivinhar se o parâmetro é um id ou um número | A mesma rota `/service-orders/:id` aceitar os dois; o filtro `?number=` da lista, que traz o resumo da OS, sem itens nem valores |
 
 ### Matriz de papéis
 

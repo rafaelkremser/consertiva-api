@@ -16,6 +16,8 @@ describe('Isolation between stores', () => {
     itemId: string
     technicianId: string
     ownServiceOrderId: string
+    // Store B's second order: store A has no order with this number
+    otherStoreNumber: number
   }
 
   beforeAll(async () => {
@@ -39,6 +41,7 @@ describe('Isolation between stores', () => {
     ).body
     const technician = await addTeamMember(app, storeB, 'TECHNICIAN')
     const own = await createServiceOrder(storeA.as)
+    const second = await createServiceOrder(storeB.as)
 
     records = {
       customerId: customer.id,
@@ -47,6 +50,7 @@ describe('Isolation between stores', () => {
       itemId: item.id,
       technicianId: technician.user.id,
       ownServiceOrderId: own.serviceOrder.id,
+      otherStoreNumber: second.serviceOrder.number,
     }
   })
 
@@ -92,6 +96,10 @@ describe('Isolation between stores', () => {
       ],
     ],
     ['read an order', (r) => ['get', `/service-orders/${r.serviceOrderId}`]],
+    [
+      'read an order by its number',
+      (r) => ['get', `/service-orders/number/${r.otherStoreNumber}`],
+    ],
     [
       'edit an order',
       (r) => [
@@ -183,6 +191,15 @@ describe('Isolation between stores', () => {
     const response = await storeA.as[method](path).send(body)
 
     expect([403, 404]).toContain(response.status)
+  })
+
+  // Both stores have an order number 1: each one reads its own
+  it("should read by number the store's own order, not the other's", async () => {
+    const { serviceOrder } = (
+      await storeA.as.get('/service-orders/number/1').expect(200)
+    ).body
+
+    expect(serviceOrder.id).toBe(records.ownServiceOrderId)
   })
 
   // A list answers as for a customer that does not exist: empty, without
