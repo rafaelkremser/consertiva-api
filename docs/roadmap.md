@@ -24,7 +24,7 @@ Plano para levar a API até a produção. É a referência única do que já foi
 | P3: escala e LGPD | 0 | 5 |
 | Assinatura | 0 | 6 |
 
-**Próximo:** o primeiro deploy (F7 no roadmap do frontend, com o checklist abaixo), que espera a conta no Fly.io e põe no ar a loja demo para recrutadores. Antes do primeiro cliente, ainda o P2-4 (monitoramento de erros). Os pedidos do frontend à API ficam no roadmap do `consertiva-web`, e cada um vira um commit aqui.
+**Próximo:** a API está no ar desde 2026-12-16, com a loja demo para recrutadores (checklist abaixo). Antes do primeiro cliente, ainda o P2-4 (monitoramento de erros). Os pedidos do frontend à API ficam no roadmap do `consertiva-web`, e cada um vira um commit aqui.
 
 ## P0: bloqueadores de deploy
 
@@ -183,7 +183,7 @@ Plano para levar a API até a produção. É a referência única do que já foi
 
 | # | Item | Status |
 |---|---|---|
-| P2-1 | Definir a hospedagem da API | Feito: Fly.io em São Paulo, com os arquivos do deploy no [PR #22](https://github.com/rafaelkremser/consertiva-api/pull/22) |
+| P2-1 | Definir a hospedagem da API | Feito: Fly.io, com os arquivos do deploy no [PR #22](https://github.com/rafaelkremser/consertiva-api/pull/22). Planejado em São Paulo, foi para Ashburn, na Virgínia, no primeiro deploy, em 2026-12-16 |
 | P2-2 | Logs estruturados (Pino), com um ID por requisição | Pendente |
 | P2-3 | `GET /health` para o host monitorar a API | Feito ([PR #29](https://github.com/rafaelkremser/consertiva-api/pull/29)), detalhado abaixo |
 | P2-4 | Monitoramento de erros (Sentry) | Pendente |
@@ -319,20 +319,22 @@ Desde o [PR #22](https://github.com/rafaelkremser/consertiva-api/pull/22) estão
 - o passo a passo, em [`docs/deploy.md`](deploy.md);
 - o ensaio, em 2026-10-31, contra uma cópia do `production`: as migrations que faltavam aplicaram, a API subiu só com as dependências de produção, o CORS recusou um site de fora, a loja nova nasceu pendente, o Swagger ficou desligado e os comandos de aprovação funcionaram.
 
-Cada item abaixo é marcado quando o deploy acontecer.
+O primeiro deploy foi em 2026-12-16, e os itens marcados foram conferidos nele.
 
-- [x] Hospedagem escolhida (P2-1), na mesma região do banco: Fly.io em São Paulo (`gru`) para a API, Cloudflare para o frontend e o DNS.
-- [ ] Par de chaves JWT novo, só para produção, guardado nos segredos do host (nunca o de desenvolvimento): `npm run fly:secrets`.
-- [ ] `DATABASE_URL` e `DATABASE_URL_UNPOOLED` do branch `production` do Neon: também pelo `npm run fly:secrets`.
-- [ ] Sequência do deploy: o `Dockerfile` faz `npm ci`, `npm run build` e `npm prune --omit=dev`. O `release_command` do `fly.toml` roda `prisma migrate deploy` antes de cada versão nova, e o comando de início é `node dist/main`.
-- [ ] `TRUST_PROXY_HOPS` igual ao número exato de proxies na frente da API: 1 no `fly.toml` (o proxy do Fly), porque o `api` fica sem o proxy do Cloudflare. Com 0 atrás de um proxy, todos os clientes dividem um único limite de tentativas; com um número maior, o cliente consegue falsificar o IP.
-- [ ] `CORS_ORIGINS` com as origens do frontend: `https://consertiva.com.br,https://*.consertiva.com.br`, no `fly.toml`. Se ficar vazia, o frontend não consegue chamar a API.
-- [ ] `SWAGGER_ENABLED` não definida (ou `false`), para o `/api/docs` ficar desligado.
-- [ ] `TENANT_AUTO_APPROVAL` não definida (ou `false`), para as lojas novas aguardarem aprovação.
-- [ ] `DEMO_AUTO_RESET` não definida, para a loja demo nascer na subida e ser recriada às 4h; as três contas entram em `https://demo.consertiva.com.br`.
-- [ ] Um jeito de rodar os comandos de aprovação contra o banco de produção: `fly ssh console -C "node /app/dist/infra/cli/tenants inactive"` (ou `activate <endereço>`).
-- [ ] DNS no Cloudflare: curinga `*.consertiva.com.br` com proxy, para o frontend, e `api` sem proxy, para o Fly.
+- [x] Hospedagem escolhida (P2-1), na mesma região do banco: Fly.io em Ashburn, na Virgínia (`iad`), para a API, ao lado do projeto `consertiva-production` do Neon (`aws-us-east-1`); Cloudflare para o frontend e o DNS. O Fly deixou de aceitar máquinas em São Paulo (`gru`).
+- [x] Par de chaves JWT novo, só para produção, guardado nos segredos do host (nunca o de desenvolvimento): `npm run fly:secrets`.
+- [x] `DATABASE_URL` e `DATABASE_URL_UNPOOLED` do branch `production` do projeto `consertiva-production`: também pelo `npm run fly:secrets`.
+- [x] Sequência do deploy: o `Dockerfile` faz `npm ci`, `npm run build` e `npm prune --omit=dev`, e instala o OpenSSL que o Prisma usa nas migrations. O `release_command` do `fly.toml` roda `prisma migrate deploy` antes de cada versão nova, e o comando de início é `node dist/main`.
+- [x] `TRUST_PROXY_HOPS` igual ao número exato de proxies na frente da API: 1 no `fly.toml` (o proxy do Fly), porque o `api` fica sem o proxy do Cloudflare. Com 0 atrás de um proxy, todos os clientes dividem um único limite de tentativas; com um número maior, o cliente consegue falsificar o IP.
+- [x] `CORS_ORIGINS` com as origens do frontend: `https://consertiva.com.br,https://*.consertiva.com.br`, no `fly.toml`. Se ficar vazia, o frontend não consegue chamar a API.
+- [x] `SWAGGER_ENABLED` não definida (ou `false`), para o `/api/docs` ficar desligado.
+- [x] `TENANT_AUTO_APPROVAL` não definida (ou `false`), para as lojas novas aguardarem aprovação.
+- [x] `DEMO_AUTO_RESET` não definida, para a loja demo nascer na subida e ser recriada às 4h; as três contas entram em `https://demo.consertiva.com.br`, e o tour de cada uma abre sozinho.
+- [x] Um jeito de rodar os comandos de aprovação contra o banco de produção: `fly ssh console -C "node /app/dist/infra/cli/tenants inactive"` (ou `activate <endereço>`).
+- [x] DNS no Cloudflare: curinga `*.consertiva.com.br` com proxy, para o frontend, e `api` sem proxy, para o Fly.
 - [ ] Branch `dev` no git, pareada com o branch `dev` do Neon.
+
+**Encontrado no primeiro deploy e corrigido:** a imagem `node:24-slim` não tem OpenSSL. Sem ele, o Prisma não sabe qual motor de migrations usar, tenta baixar outro dentro do `node_modules`, que o usuário `node` não pode alterar, e o `release_command` falha antes de tocar no banco. O `Dockerfile` agora instala o OpenSSL. O ensaio não pegava isso porque roda as migrations nesta máquina, e não dentro da imagem.
 
 ## Decisões
 
@@ -390,6 +392,7 @@ Cada item abaixo é marcado quando o deploy acontecer.
 | 2026-10-31 | Segredos de produção enviados por script (`npm run fly:secrets`), que gera as chaves JWT e lê as URLs do Neon | Nenhum valor aparece na tela, no histórico do terminal ou na conversa | Copiar as URLs do painel do Neon e colar no `fly secrets set` |
 | 2026-12-14 | Repositórios renomeados para `consertiva-api` e `consertiva-web` | O produto se chama Consertiva desde 2026-10-31, e os repositórios ficam à vista de quem avalia o projeto. O GitHub redireciona os endereços antigos, inclusive os dos PRs | Manter `fastos-api` e `fastos-web` |
 | 2026-12-14 | Commits direto na `main`, sem branch por tarefa nem PR | Pedido do dono do projeto, que trabalha sozinho: a branch e o PR só atrasavam. O deploy continua manual (`fly deploy` e `npm run deploy`), então um commit na `main` não vai sozinho para produção. A branch `dev` prevista para o primeiro deploy volta a ser decidida nele | Manter a branch curta e o PR por tarefa, o fluxo usado desde 2026-10-14 |
+| 2026-12-15 | API no Fly em Ashburn, na Virgínia (`iad`), e o banco de produção num projeto próprio do Neon na mesma região (`consertiva-production`, `aws-us-east-1`). O desenvolvimento e os testes continuam no projeto de São Paulo | O Fly deixou de aceitar máquinas em São Paulo. Com a API e o banco juntos, cada consulta leva cerca de 1 ms, e a distância fica só entre o navegador e a API, uns 120 ms por chamada. Tudo continua no plano grátis. Os dados das lojas passam a ficar nos EUA, o que a política de privacidade vai ter de dizer (P3) | O Fly fora de São Paulo com o banco em São Paulo, a uns 120 ms em cada consulta, e várias por tela; o Cloud Run em São Paulo, que precisa de um balanceador pago (uns US$ 18 por mês) ou de um proxy na frente para atender no domínio próprio, e de um deploy refeito |
 | 2026-12-15 | O problema relatado da OS só precisa não estar vazio, sem mínimo de caracteres | Pedido do dono do projeto: "Não liga", o relato mais comum, tem 8 caracteres e era recusado pelo mínimo de 10 | Um mínimo menor, como 3 caracteres |
 
 ### Matriz de papéis

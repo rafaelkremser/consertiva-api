@@ -4,6 +4,10 @@
 //   - the URLs of Neon's production branch, pooled for the API and direct for
 //     the migrations, read with the Neon CLI
 //
+// Production has a Neon project of its own, consertiva-production, in
+// aws-us-east-1 next to the API. The project in .neon, in São Paulo, is for
+// development and tests, so it is never read here.
+//
 // Needs the Fly CLI (fly auth login) and the Neon CLI signed in, and the app
 // created (fly apps create). Run it once, before the first deploy: running it
 // again makes a new key pair, which signs everyone out.
@@ -11,7 +15,6 @@
 //   npm run fly:secrets
 
 import { spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
 import path from 'node:path'
 
 import { generateJwtKeys } from './lib/jwt-keys.mjs'
@@ -19,12 +22,9 @@ import { generateJwtKeys } from './lib/jwt-keys.mjs'
 const apiDir = path.resolve(import.meta.dirname, '..')
 const branch = process.env.NEON_PRODUCTION_BRANCH ?? 'production'
 
-const contextFile = path.join(apiDir, '.neon')
-const project = process.env.NEON_PROJECT_ID
-  ? `--project-id ${process.env.NEON_PROJECT_ID}`
-  : existsSync(contextFile)
-    ? `--context-file "${contextFile}"`
-    : ''
+// consertiva-production, in aws-us-east-1
+const PRODUCTION_PROJECT_ID = 'fancy-sea-50910626'
+const project = `--project-id ${process.env.NEON_PRODUCTION_PROJECT_ID ?? PRODUCTION_PROJECT_ID}`
 
 // neon is a .cmd file on Windows, which only runs in a shell. The secrets
 // never go in a command line: the URLs come back on stdout and go to Fly on

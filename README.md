@@ -77,7 +77,7 @@ npm run prisma:studio
 
 ### Produção
 
-A API roda no Fly.io, em São Paulo, a partir do `Dockerfile` e do `fly.toml`. O passo a passo do deploy, dos segredos e da liberação de lojas está em [`docs/deploy.md`](docs/deploy.md).
+A API roda no Fly.io, em Ashburn, na Virgínia, ao lado do banco de produção, a partir do `Dockerfile` e do `fly.toml`. O passo a passo do deploy, dos segredos e da liberação de lojas está em [`docs/deploy.md`](docs/deploy.md).
 
 ## Estrutura dos Módulos
 

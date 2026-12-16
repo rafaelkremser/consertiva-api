@@ -17,6 +17,15 @@ RUN npm run build && npm prune --omit=dev
 
 # The same Node and Debian, without the compilers
 FROM node:24-slim
+
+# Prisma's migration engine needs OpenSSL to tell which of its binaries to use,
+# and the slim image has none. Without it, Prisma tries to download another
+# binary into node_modules, which the node user cannot write, and the release
+# step fails
+RUN apt-get update -y \
+  && apt-get install -y --no-install-recommends openssl \
+  && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 ENV NODE_ENV=production
 

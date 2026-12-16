@@ -1,8 +1,10 @@
-# The API on Fly.io, in São Paulo next to the Neon database. The secrets
-# (DATABASE_URL, DATABASE_URL_UNPOOLED, JWT_PRIVATE_KEY, JWT_PUBLIC_KEY) go in
-# with scripts/fly-secrets.mjs; the steps are in docs/deploy.md
+# The API on Fly.io, in Ashburn (Virginia), next to the production database:
+# Neon's consertiva-production project, in aws-us-east-1. Fly no longer takes
+# new machines in São Paulo (gru). The secrets (DATABASE_URL,
+# DATABASE_URL_UNPOOLED, JWT_PRIVATE_KEY, JWT_PUBLIC_KEY) go in with
+# scripts/fly-secrets.mjs; the steps are in docs/deploy.md
 app = "consertiva-api"
-primary_region = "gru"
+primary_region = "iad"
 
 [deploy]
   # Applies the pending migrations before the new version takes over. If they
