@@ -67,7 +67,7 @@ git push origin main
 
 Depois, volte para a `dev` com `git switch dev`.
 
-- **API:** `fly deploy`. As migrations novas rodam sozinhas antes da versão nova; ensaie antes as que mexem em dados.
+- **API:** `fly deploy`. As migrations novas rodam sozinhas antes da versão nova; ensaie antes as que alteram dados.
 - **Front:** `npm run deploy`.
 - **Voltar uma versão:**
   - API: `fly releases --image` mostra as imagens, e `fly deploy --image <imagem>` volta para uma delas. Uma migration já aplicada não volta junto.

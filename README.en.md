@@ -115,7 +115,7 @@ It lives in [`src/infra/demo/`](src/infra/demo).
 | `GET /customers/:customerId/devices` | Everyone | A customer's devices |
 | `POST /devices` · `GET` and `PUT /devices/:id` | Everyone | Devices |
 | `DELETE /devices/:id` | Owner and admin | Delete a device |
-| `GET /service-orders` | Everyone | The list, filtered by status, technician, number and "needs a notice", in pages |
+| `GET /service-orders` | Everyone | The list, filtered by status, technician, number and "pending notice", in pages |
 | `POST /service-orders` | Everyone | Open a service order |
 | `GET /service-orders/:id` · `GET /service-orders/number/:number` | Everyone | A service order, by id or by the number the shop sees |
 | `PUT /service-orders/:id` | All but receptionists | Edit, including amounts and discount |

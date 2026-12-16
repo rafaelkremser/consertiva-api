@@ -18,8 +18,8 @@ Este repositório é a API, em NestJS. O front, em React, fica no [consertiva-we
 A loja de demonstração está em **[demo.consertiva.com.br](https://demo.consertiva.com.br)**:
 
 - **Entrada:** escolha entrar como dono, técnico ou atendente, e um tour mostra o que cada papel faz.
-- **Dados:** são fictícios, e a API recria a loja todo dia às 4h (horário de Brasília).
-- **Primeiro acesso:** a API dorme quando ninguém usa, então o primeiro acesso pode levar alguns segundos.
+- **Dados:** são fictícios, e a API recria a loja diariamente às 4h (horário de Brasília).
+- **Primeiro acesso:** a API é suspensa quando fica sem uso, por isso o primeiro acesso pode levar alguns segundos.
 
 ![O começo do tour do dono na loja demo: os números da loja, o aviso ao cliente e a entrega que entra no faturamento](docs/images/tour.gif)
 
@@ -60,7 +60,7 @@ Algumas regras valem para o código todo:
 São quatro: dono, administrador, técnico e atendente.
 
 - **A autorização é fechada por padrão.** Um `RolesGuard` global recusa qualquer rota sem `@Public()` ou `@Roles(...)`, e um teste falha se alguma ficar sem marcação.
-- **As regras que dependem da pessoa** (um administrador não mexe no dono, por exemplo) ficam no domínio e leem o usuário do banco, não do token.
+- **As regras que dependem da pessoa** (um administrador não pode alterar o dono, por exemplo) ficam no domínio e leem o usuário do banco, não do token.
 
 | Ação | Dono | Admin | Técnico | Atendente |
 |---|:-:|:-:|:-:|:-:|
@@ -115,7 +115,7 @@ Fica em [`src/infra/demo/`](src/infra/demo).
 | `GET /customers/:customerId/devices` | Todos | Os aparelhos de um cliente |
 | `POST /devices` · `GET` e `PUT /devices/:id` | Todos | Aparelhos |
 | `DELETE /devices/:id` | Dono e admin | Excluir um aparelho |
-| `GET /service-orders` | Todos | A lista, com filtros por status, técnico, número e "precisa de aviso", em páginas |
+| `GET /service-orders` | Todos | A lista, com filtros por status, técnico, número e "aviso pendente", em páginas |
 | `POST /service-orders` | Todos | Abrir uma OS |
 | `GET /service-orders/:id` · `GET /service-orders/number/:number` | Todos | Uma OS, pelo id ou pelo número que a loja vê |
 | `PUT /service-orders/:id` | Menos atendente | Editar, inclusive valores e desconto |
@@ -124,7 +124,7 @@ Fica em [`src/infra/demo/`](src/infra/demo).
 | `POST /service-orders/:id/items` · `DELETE /service-orders/:serviceOrderId/items/:itemId` | Menos atendente | Peças e serviços |
 | `POST /service-orders/:id/notices` | Todos | Registrar que o cliente foi avisado |
 | `GET /service-orders/:id/history` | Todos | O histórico da OS |
-| `GET /metrics/operations` | Todos | OS por status, atrasadas e esperando aviso |
+| `GET /metrics/operations` | Todos | OS por status, atrasadas e aguardando aviso |
 | `GET /metrics/revenue` · `/metrics/technicians` · `/metrics/stage-times` | Dono e admin | Faturamento, números por técnico e tempo em cada etapa |
 
 ### Status da OS
