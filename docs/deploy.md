@@ -53,9 +53,19 @@ Na pasta do front: `npm run deploy`. Ele gera o build com o `.env.production` (a
 3. Libere a loja: `fly ssh console -C "node /app/dist/infra/cli/tenants activate <endereço>"`. Se a máquina estiver parada, rode `fly machine start` antes. Na primeira vez, o SSH pode recusar a conexão ("unable to authenticate") enquanto o Fly prepara o acesso; tente de novo depois de alguns segundos.
 4. Entre em `https://<endereço>.consertiva.com.br`, abra uma OS e recarregue a página (a sessão deve continuar).
 5. **A CSP do front só avisa por enquanto** (`Content-Security-Policy-Report-Only` no `public/_headers`). Procure violações no console do navegador. Sem nenhuma, troque para `Content-Security-Policy` e publique o front de novo.
-6. Marque os itens do checklist no roadmap e crie a branch `dev` no git.
+6. Marque os itens do checklist no roadmap e crie a branch `dev` no git. Os dois foram feitos em 2026-12-16.
 
 ## Deploys seguintes
+
+O deploy sai sempre da `main`, que guarda só o que está em produção. O trabalho do dia a dia fica na `dev`. Antes de publicar:
+
+```
+git switch main
+git merge --ff-only dev
+git push origin main
+```
+
+Depois, volte para a `dev` com `git switch dev`.
 
 - **API:** `fly deploy`. As migrations novas rodam sozinhas antes da versão nova; ensaie antes as que mexem em dados.
 - **Front:** `npm run deploy`.

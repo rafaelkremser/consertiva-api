@@ -11,7 +11,7 @@ Plano para levar a API até a produção. É a referência única do que já foi
   - **P1:** sobe, mas quebra ou vaza dados em produção.
   - **P2:** necessário para operar o sistema no dia a dia.
   - **P3:** escala e LGPD, depois dos primeiros clientes.
-- **Cada item é commitado direto na `main`, sem branch nem PR.** Até 2026-12-14, cada um teve uma branch curta e um PR, que as tabelas citam. O commit que conclui um item também atualiza este documento: status, data e, se houver, a decisão tomada.
+- **Cada item é commitado direto na `dev`, sem PR.** A `main` guarda só o que está em produção: a cada deploy, ela avança até a `dev` (`git merge --ff-only dev`), e o deploy sai dela. Até 2026-12-14, cada item teve uma branch curta e um PR, que as tabelas citam; de 2026-12-14 a 2026-12-16, os commits foram direto na `main`. O commit que conclui um item também atualiza este documento: status, data e, se houver, a decisão tomada.
 - As decisões ficam registradas com o motivo, para não serem rediscutidas sem necessidade.
 
 ## Resumo
@@ -332,7 +332,7 @@ O primeiro deploy foi em 2026-12-16, e os itens marcados foram conferidos nele.
 - [x] `DEMO_AUTO_RESET` não definida, para a loja demo nascer na subida e ser recriada às 4h; as três contas entram em `https://demo.consertiva.com.br`, e o tour de cada uma abre sozinho.
 - [x] Um jeito de rodar os comandos de aprovação contra o banco de produção: `fly ssh console -C "node /app/dist/infra/cli/tenants inactive"` (ou `activate <endereço>`).
 - [x] DNS no Cloudflare: curinga `*.consertiva.com.br` com proxy, para o frontend, e `api` sem proxy, para o Fly.
-- [ ] Branch `dev` no git, pareada com o branch `dev` do Neon.
+- [x] Branch `dev` no git, pareada com o branch `dev` do Neon, criada em 2026-12-16. O branch padrão do projeto de São Paulo passou a ser o `dev`, e a raiz desse projeto, que se chamava `production` e nunca teve dados, virou `root`: o Neon não apaga a raiz de um projeto.
 
 **Encontrado no primeiro deploy e corrigido:** a imagem `node:24-slim` não tem OpenSSL. Sem ele, o Prisma não sabe qual motor de migrations usar, tenta baixar outro dentro do `node_modules`, que o usuário `node` não pode alterar, e o `release_command` falha antes de tocar no banco. O `Dockerfile` agora instala o OpenSSL. O ensaio não pegava isso porque roda as migrations nesta máquina, e não dentro da imagem.
 
@@ -394,6 +394,7 @@ O primeiro deploy foi em 2026-12-16, e os itens marcados foram conferidos nele.
 | 2026-12-14 | Commits direto na `main`, sem branch por tarefa nem PR | Pedido do dono do projeto, que trabalha sozinho: a branch e o PR só atrasavam. O deploy continua manual (`fly deploy` e `npm run deploy`), então um commit na `main` não vai sozinho para produção. A branch `dev` prevista para o primeiro deploy volta a ser decidida nele | Manter a branch curta e o PR por tarefa, o fluxo usado desde 2026-10-14 |
 | 2026-12-15 | API no Fly em Ashburn, na Virgínia (`iad`), e o banco de produção num projeto próprio do Neon na mesma região (`consertiva-production`, `aws-us-east-1`). O desenvolvimento e os testes continuam no projeto de São Paulo | O Fly deixou de aceitar máquinas em São Paulo. Com a API e o banco juntos, cada consulta leva cerca de 1 ms, e a distância fica só entre o navegador e a API, uns 120 ms por chamada. Tudo continua no plano grátis. Os dados das lojas passam a ficar nos EUA, o que a política de privacidade vai ter de dizer (P3) | O Fly fora de São Paulo com o banco em São Paulo, a uns 120 ms em cada consulta, e várias por tela; o Cloud Run em São Paulo, que precisa de um balanceador pago (uns US$ 18 por mês) ou de um proxy na frente para atender no domínio próprio, e de um deploy refeito |
 | 2026-12-15 | O problema relatado da OS só precisa não estar vazio, sem mínimo de caracteres | Pedido do dono do projeto: "Não liga", o relato mais comum, tem 8 caracteres e era recusado pelo mínimo de 10 | Um mínimo menor, como 3 caracteres |
+| 2026-12-16 | Branch `dev` para o trabalho do dia a dia, e a `main` só com o que está em produção. Cada commit vai direto na `dev`, sem PR; a cada deploy, a `main` avança até ela (`git merge --ff-only dev`) e o deploy sai da `main`. A `dev` corresponde ao branch `dev` do Neon, e a `main`, ao projeto `consertiva-production` | Pedido do dono do projeto, como boa prática: a `main` mostra sempre o que está no ar, e dá para voltar a ela sem procurar o commit do último deploy | Continuar só com a `main`, que mistura o que está no ar com o que ainda não foi publicado |
 
 ### Matriz de papéis
 
