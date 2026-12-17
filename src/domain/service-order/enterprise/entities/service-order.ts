@@ -204,13 +204,16 @@ export class ServiceOrder extends AggregateRoot<ServiceOrderProps> {
 
       if (status === 'COMPLETED') {
         this.props.completedDate = new Date()
-        this.props.warrantyUntil = new Date(
-          Date.now() + this.warrantyDays * 24 * 60 * 60 * 1000,
-        )
       }
 
+      // The warranty runs from the day the customer takes the device back
       if (status === 'DELIVERED') {
-        this.props.deliveredDate = new Date()
+        const deliveredDate = new Date()
+
+        this.props.deliveredDate = deliveredDate
+        this.props.warrantyUntil = new Date(
+          deliveredDate.getTime() + this.warrantyDays * 24 * 60 * 60 * 1000,
+        )
       }
     }
 

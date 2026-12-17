@@ -145,8 +145,8 @@ What happens on each status change:
 
 - **History:** the change goes into the history, with who made it and when.
 - **Customer notice:** the recorded notice no longer counts, because it was about the old status.
-- **Ready for pickup:** records the date and when the warranty ends.
-- **Delivered:** records the delivery date, which is the day the order counts towards revenue.
+- **Ready for pickup:** records the date the device was ready.
+- **Delivered:** records the delivery date, which is the day the order counts towards revenue and the start of the warranty (90 days, unless the order says otherwise).
 
 ## Running locally
 

@@ -176,6 +176,9 @@ describe('A service order from check-in to delivery', () => {
       await store.as.get('/service-orders?needsCustomerNotice=true').expect(200)
     ).body.serviceOrders
     expect(waiting.map((s: { id: string }) => s.id)).toEqual([serviceOrder.id])
+    // The warranty only starts when the customer takes the device back
+    order = (await store.as.get(path).expect(200)).body.serviceOrder
+    expect(order.warrantyUntil).toBeNull()
 
     await store.as
       .post(`${path}/notices`)
@@ -197,6 +200,10 @@ describe('A service order from check-in to delivery', () => {
     expect(order.items).toHaveLength(2)
     expect(order.completedDate).not.toBeNull()
     expect(order.deliveredDate).not.toBeNull()
+    expect(
+      new Date(order.warrantyUntil).getTime() -
+        new Date(order.deliveredDate).getTime(),
+    ).toBe(90 * 24 * 60 * 60 * 1000)
 
     // Newest first
     const { history } = (await store.as.get(`${path}/history`).expect(200)).body

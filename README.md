@@ -145,8 +145,8 @@ O que acontece em cada mudança de status:
 
 - **Histórico:** a mudança entra no histórico, com quem mudou e quando.
 - **Aviso ao cliente:** o aviso registrado deixa de valer, porque era sobre o status antigo.
-- **Pronta:** grava a data e o fim da garantia.
-- **Entregue:** grava a data de entrega, que é o dia em que a OS conta no faturamento.
+- **Pronta:** grava a data em que o aparelho ficou pronto.
+- **Entregue:** grava a data de entrega, que é o dia em que a OS conta no faturamento e o começo da garantia (90 dias, salvo outro prazo na OS).
 
 ## Rodando localmente
 

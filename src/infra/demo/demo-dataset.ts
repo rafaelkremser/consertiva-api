@@ -619,6 +619,9 @@ export function buildDemoDataset(now: Date): DemoDataset {
     const completedAt = reached('COMPLETED')
       ? new Date(changes[step('COMPLETED')])
       : null
+    const deliveredAt = reached('DELIVERED')
+      ? new Date(changes[step('DELIVERED')])
+      : null
     const entryDay = getDayInTimeZone(new Date(entry), STORE_TIME_ZONE)
     const dueDate = ACTIVE_STATUSES.includes(spec.status)
       ? spec.late
@@ -643,17 +646,16 @@ export function buildDemoDataset(now: Date): DemoDataset {
       entryDate: new Date(entry),
       estimatedDate: dueDay(dueDate),
       completedDate: completedAt,
-      deliveredDate: reached('DELIVERED')
-        ? new Date(changes[step('DELIVERED')])
-        : null,
+      deliveredDate: deliveredAt,
       estimatedCost: quoted ? total : null,
       finalCost: null,
       discount: spec.discount ?? 0,
       internalNotes: null,
       customerNotes: null,
       warrantyDays: WARRANTY_DAYS,
-      warrantyUntil: completedAt
-        ? new Date(completedAt.getTime() + WARRANTY_DAYS * DAY)
+      // From the delivery, as the use case does
+      warrantyUntil: deliveredAt
+        ? new Date(deliveredAt.getTime() + WARRANTY_DAYS * DAY)
         : null,
       customerNotifiedAt,
       createdAt: new Date(entry),

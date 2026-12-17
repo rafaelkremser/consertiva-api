@@ -42,3 +42,31 @@ describe('Service Order customer notice', () => {
     expect(serviceOrder.needsCustomerNotice).toBe(false)
   })
 })
+
+describe('Service Order warranty', () => {
+  const DAY = 24 * 60 * 60 * 1000
+
+  it('should not start the warranty while the device is only ready', () => {
+    const serviceOrder = makeServiceOrder({ status: 'IN_PROGRESS' })
+
+    serviceOrder.status = 'COMPLETED'
+
+    expect(serviceOrder.completedDate).toBeInstanceOf(Date)
+    expect(serviceOrder.warrantyUntil).toBeNull()
+  })
+
+  it('should count the warranty days from the delivery', () => {
+    const serviceOrder = makeServiceOrder({
+      status: 'COMPLETED',
+      warrantyDays: 30,
+    })
+
+    serviceOrder.status = 'DELIVERED'
+
+    expect(serviceOrder.deliveredDate).toBeInstanceOf(Date)
+    expect(
+      serviceOrder.warrantyUntil!.getTime() -
+        serviceOrder.deliveredDate!.getTime(),
+    ).toBe(30 * DAY)
+  })
+})

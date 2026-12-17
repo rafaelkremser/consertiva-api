@@ -140,10 +140,12 @@ describe('Demo dataset', () => {
         expect(Boolean(order.completedDate)).toBe(done)
         expect(Boolean(order.solution)).toBe(done)
         expect(Boolean(order.deliveredDate)).toBe(order.status === 'DELIVERED')
-        if (order.completedDate) {
-          expect(time(order.warrantyUntil) - time(order.completedDate)).toBe(
+        if (order.deliveredDate) {
+          expect(time(order.warrantyUntil) - time(order.deliveredDate)).toBe(
             90 * DAY,
           )
+        } else {
+          expect(order.warrantyUntil).toBeNull()
         }
 
         // A notice belongs to the status it was given in

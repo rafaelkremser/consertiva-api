@@ -130,7 +130,7 @@ Plano para levar a API até a produção. É a referência única do que já foi
   - **Onde vale:** em toda rota em que se escolhe uma senha: a do dono no cadastro (`POST /accounts`), a de quem entra na equipe (`POST /users`) e a nova, na troca da própria senha (`PATCH /user/password`). O mínimo fica num lugar só, `src/infra/http/schemas/password.ts`.
   - **O login não confere o tamanho:** uma senha escolhida antes, com 6 ou 7 caracteres, continua entrando, até a pessoa alterá-la.
   - **Testes:** de unidade, o limite (7 caracteres recusados, 8 aceitos); de ponta a ponta, as três rotas recusando 7 e aceitando 8; e de mutação, o mínimo de 6 de volta em cada rota, pego pelo teste de ponta a ponta.
-- A busca por id passou a exigir a loja, em 2026-12-17, a pedido do dono do projeto.
+- A19, pedido do dono do projeto em 2026-12-17: a busca por id exige a loja. Commit [`a67dd9b`](https://github.com/rafaelkremser/consertiva-api/commit/a67dd9b).
   - **Antes:** o `findById` dos repositórios buscava só pelo id, e cada caso de uso conferia depois se o registro era da loja de quem pede, respondendo 403. Um caso de uso novo que esquecesse a conferência daria acesso aos dados de outra loja, e o 403 revelava que o id existia em alguma loja.
   - **Agora:** o `findById` de usuários, clientes, aparelhos e OS recebe a loja (`findById(tenantId, id)`) e filtra na própria consulta. O registro de outra loja nem é encontrado, e a resposta é 404, a mesma de um id que não existe. Um caso de uso novo não compila sem informar a loja.
   - **O que saiu:** as conferências depois da busca, em 20 casos de uso, e o 403 que elas davam em 14 rotas. Os 403 por papel continuam (por exemplo, o administrador que tenta alterar o dono).
@@ -139,6 +139,12 @@ Plano para levar a API até a produção. É a referência única do que já foi
     - de unidade: os 7 testes de registro de outra loja passaram a esperar "não encontrado";
     - de ponta a ponta: as 21 tentativas do teste de isolamento passaram a exigir 404;
     - de mutação: com o filtro da loja tirado da busca da OS, e depois da busca de usuários, o teste de isolamento falhou.
+- A20, pedido do dono do projeto em 2026-12-17: a garantia conta da entrega, e não do dia em que o aparelho ficou pronto.
+  - **Antes:** mudar a OS para "Pronta" gravava o fim da garantia, 90 dias depois. A tela da OS já dizia "90 dias depois da entrega", e um aparelho que ficasse semanas esperando retirada perdia esse tempo de garantia.
+  - **Agora:** "Pronta" grava só a data em que ficou pronta, e "Entregue" grava a entrega e o fim da garantia, os `warrantyDays` da OS depois da entrega. Enquanto a OS não é entregue, a garantia fica vazia, e a tela mostra "90 dias depois da entrega".
+  - **Dados que já existem:** a migration `20261217120000_warranty_from_delivery` recalcula a garantia de todas as OS pela data de entrega, e apaga a das que não foram entregues. Num branch temporário da `dev`, 14 OS entregues estavam com a data errada e 4 não entregues tinham garantia; depois da migration, nenhuma. Em produção só existe a loja demo, com 30 OS, que é recriada todo dia já pela regra nova.
+  - **A demo** monta a garantia pela entrega, como o caso de uso.
+  - **Testes:** de unidade, a OS pronta sem garantia e a entregue com os dias contados da entrega, e as OS da demo; de ponta a ponta, a OS completa sem garantia em "Pronta" e com 90 dias da entrega em "Entregue"; e de mutação, a conta fora da entrega na entidade e na demo, pega pelos testes.
 
 **A4 e A13: métricas.** Feito.
 - **`GET /metrics/operations`,** para todos os papéis: OS por status (todos os status, os vazios com zero), em andamento (de "Aberta" a "Aguardando peças", `ACTIVE_STATUSES`), atrasadas (em andamento com a previsão antes de hoje), prontas para retirada e esperando aviso.
@@ -240,7 +246,7 @@ Plano para levar a API até a produção. É a referência única do que já foi
     - as duas lojas têm uma OS número 1, e a A, pedindo esse número, recebe a dela;
     - a lista de aparelhos de um cliente da B volta vazia, como para um cliente que não existe;
     - as listas e as métricas da A só mostram o que é dela;
-  - **a OS completa:** numeração por loja, a busca pelo número (A16), o problema relatado curto (A15), itens, os limites dos valores (A17), desconto, técnico, os dois avisos, a entrega, o histórico e o faturamento no Início;
+  - **a OS completa:** numeração por loja, a busca pelo número (A16), o problema relatado curto (A15), itens, os limites dos valores (A17), desconto, técnico, os dois avisos, a entrega, a garantia contada da entrega (A20), o histórico e o faturamento no Início;
   - **os papéis:** cada rota da matriz para dono, administrador, técnico e atendente, e o 401 sem sessão;
   - **a rota de saúde e a loja demo:** detalhadas no P2-3 e em "Loja demo para recrutadores".
 - **Prova:** com a conferência de loja desligada de propósito na leitura da OS, o teste de isolamento falhou. Em 2026-12-17, o mesmo com o filtro da loja tirado da busca da OS e da busca de usuários.
@@ -433,6 +439,7 @@ O primeiro deploy foi em 2026-12-16, e os itens marcados foram conferidos nele.
 | 2026-12-16 | Os limites dos valores na validação das rotas, com o Zod, espelhando as colunas (`Decimal(10, 2)` e `Int`) | O limite vem de como o valor é guardado, e a rota é onde a entrada já é conferida: um valor recusado ali nem chega ao caso de uso. O total do item é conferido em centavos, porque em ponto flutuante 41 × 2.439.024,39, que dá exatamente o limite, passaria dele | Conferir na entidade, que não sabe o tamanho das colunas; deixar o banco recusar e traduzir o erro do Prisma em 400, que só avisaria depois de tentar gravar; um teto de negócio menor, que ninguém pediu |
 | 2026-12-17 | Senha nova com pelo menos 8 caracteres, no cadastro, na equipe e na troca da própria senha; o login aceita qualquer tamanho | Pedido do dono do projeto: 6 caracteres é pouco, e o comum hoje é exigir pelo menos 8. Sem conferir o tamanho no login, quem escolheu uma senha curta antes continua entrando | Manter 6; obrigar quem tem uma senha curta a trocá-la, o que exigiria saber o tamanho dela, que o hash não guarda |
 | 2026-12-17 | A busca por id recebe a loja e filtra na consulta (`findById(tenantId, id)`); o registro de outra loja dá 404 | Antes, cada caso de uso conferia a loja depois de buscar, e esquecer a conferência num caso de uso novo daria acesso aos dados de outra loja. Agora o compilador exige a loja, e o 404 não revela que o id existe em outra loja | Manter a conferência depois da busca, com 403; Row-Level Security no Postgres, que continua para quando houver clientes pagantes |
+| 2026-12-17 | A garantia conta da entrega (A20), e a migration recalcula a das OS que já existem | É o que a tela da OS e o cliente entendem: o aparelho que espera retirada não perde dias de garantia | Continuar contando de "Pronta" e mudar o texto da tela; mudar só as OS novas e deixar as antigas com a data antiga |
 
 ### Matriz de papéis
 
