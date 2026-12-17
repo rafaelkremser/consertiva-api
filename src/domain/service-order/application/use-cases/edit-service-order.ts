@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common'
 import { Either, left, right } from '@/core/either'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
-import { ServiceOrder, OrderPriority } from '../../enterprise/entities/service-order'
+import {
+  ServiceOrder,
+  OrderPriority,
+} from '../../enterprise/entities/service-order'
 import { ServiceOrdersRepository } from '../repositories/service-orders-repository'
 
 // The technician is not here: AssignTechnicianUseCase changes it, checking the
@@ -23,7 +25,7 @@ interface EditServiceOrderUseCaseRequest {
 }
 
 type EditServiceOrderUseCaseResponse = Either<
-  ResourceNotFoundError | NotAllowedError,
+  ResourceNotFoundError,
   { serviceOrder: ServiceOrder }
 >
 
@@ -45,15 +47,13 @@ export class EditServiceOrderUseCase {
     internalNotes,
     customerNotes,
   }: EditServiceOrderUseCaseRequest): Promise<EditServiceOrderUseCaseResponse> {
-    const serviceOrder =
-      await this.serviceOrdersRepository.findById(serviceOrderId)
+    const serviceOrder = await this.serviceOrdersRepository.findById(
+      tenantId,
+      serviceOrderId,
+    )
 
     if (!serviceOrder) {
       return left(new ResourceNotFoundError())
-    }
-
-    if (serviceOrder.tenantId.toString() !== tenantId) {
-      return left(new NotAllowedError())
     }
 
     if (problemDescription !== undefined) {

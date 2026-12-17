@@ -2,7 +2,6 @@ import { InMemoryServiceOrdersRepository } from 'test/repositories/in-memory-ser
 import { InMemoryServiceOrderItemsRepository } from 'test/repositories/in-memory-service-order-items-repository'
 import { makeServiceOrder } from 'test/factories/make-service-order'
 import { UniqueEntityID } from '@/core/entities/unique-entity-id'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
 import { EditServiceOrderUseCase } from './edit-service-order'
 
@@ -49,7 +48,7 @@ describe('Edit Service Order', () => {
       diagnosis: 'Tela trincada',
     })
 
-    expect(result.value).toBeInstanceOf(NotAllowedError)
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError)
     expect(serviceOrdersRepository.items[0].diagnosis).toBeNull()
   })
 

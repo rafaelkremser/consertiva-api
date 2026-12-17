@@ -5,7 +5,6 @@ import { FakeTransactionManager } from 'test/transactions/fake-transaction-manag
 import { makeServiceOrder } from 'test/factories/make-service-order'
 import { UniqueEntityID } from '@/core/entities/unique-entity-id'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { ChangeServiceOrderStatusUseCase } from './change-service-order-status'
 
 let serviceOrdersRepository: InMemoryServiceOrdersRepository
@@ -88,7 +87,7 @@ describe('Change Service Order Status', () => {
 
     const result = await sut.execute(request(serviceOrder.id))
 
-    expect(result.value).toBeInstanceOf(NotAllowedError)
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError)
     expect(transactionManager.runs).toBe(0)
     expect(historyRepository.items).toHaveLength(0)
   })

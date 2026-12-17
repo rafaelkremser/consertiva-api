@@ -4,7 +4,6 @@ import { makeServiceOrder } from 'test/factories/make-service-order'
 import { makeServiceOrderItem } from 'test/factories/make-service-order-item'
 import { UniqueEntityID } from '@/core/entities/unique-entity-id'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { ServiceOrderItemList } from '../../enterprise/entities/service-order-item-list'
 import { AddServiceOrderItemUseCase } from './add-service-order-item'
 
@@ -74,7 +73,7 @@ describe('Add Service Order Item', () => {
 
     const result = await sut.execute(request(serviceOrder.id))
 
-    expect(result.value).toBeInstanceOf(NotAllowedError)
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError)
     expect(itemsRepository.items).toHaveLength(0)
   })
 })

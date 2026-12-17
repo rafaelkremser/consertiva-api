@@ -2,7 +2,6 @@ import {
   BadRequestException,
   Body,
   Controller,
-  ForbiddenException,
   HttpCode,
   NotFoundException,
   Param,
@@ -17,7 +16,6 @@ import { UserPayload } from '@/infra/auth/jwt.strategy'
 import { ALL_ROLES, Roles } from '@/infra/auth/roles.decorator'
 import { ChangeServiceOrderStatusUseCase } from '@/domain/service-order/application/use-cases/change-service-order-status'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { ServiceOrderPresenter } from '../presenters/service-order-presenter'
 
 const changeStatusBodySchema = z.object({
@@ -61,8 +59,6 @@ export class ChangeServiceOrderStatusController {
       switch (error.constructor) {
         case ResourceNotFoundError:
           throw new NotFoundException(error.message)
-        case NotAllowedError:
-          throw new ForbiddenException(error.message)
         default:
           throw new BadRequestException(error.message)
       }

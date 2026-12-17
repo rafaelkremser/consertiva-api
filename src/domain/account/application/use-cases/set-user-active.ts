@@ -31,19 +31,15 @@ export class SetUserActiveUseCase {
     isActive,
   }: SetUserActiveUseCaseRequest): Promise<SetUserActiveUseCaseResponse> {
     // Loaded from the database, not the token, so a role change applies at once
-    const manager = await this.usersRepository.findById(managerId)
+    const manager = await this.usersRepository.findById(tenantId, managerId)
 
-    if (
-      !manager ||
-      !manager.isActive ||
-      manager.tenantId.toString() !== tenantId
-    ) {
+    if (!manager || !manager.isActive) {
       return left(new NotAllowedError())
     }
 
-    const user = await this.usersRepository.findById(userId)
+    const user = await this.usersRepository.findById(tenantId, userId)
 
-    if (!user || user.tenantId.toString() !== tenantId) {
+    if (!user) {
       return left(new ResourceNotFoundError())
     }
 

@@ -3,7 +3,6 @@ import { Either, left, right } from '@/core/either'
 import { TransactionManager } from '@/core/transactions/transaction-manager'
 import { UniqueEntityID } from '@/core/entities/unique-entity-id'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { ServiceOrder } from '../../enterprise/entities/service-order'
 import { ServiceOrdersRepository } from '../repositories/service-orders-repository'
 import { UsersRepository } from '@/domain/account/application/repositories/users-repository'
@@ -18,7 +17,7 @@ interface AssignTechnicianUseCaseRequest {
 }
 
 type AssignTechnicianUseCaseResponse = Either<
-  ResourceNotFoundError | NotAllowedError,
+  ResourceNotFoundError,
   { serviceOrder: ServiceOrder }
 >
 
@@ -37,25 +36,22 @@ export class AssignTechnicianUseCase {
     technicianId,
     assignedById,
   }: AssignTechnicianUseCaseRequest): Promise<AssignTechnicianUseCaseResponse> {
-    const serviceOrder =
-      await this.serviceOrdersRepository.findById(serviceOrderId)
+    const serviceOrder = await this.serviceOrdersRepository.findById(
+      tenantId,
+      serviceOrderId,
+    )
 
     if (!serviceOrder) {
       return left(new ResourceNotFoundError())
     }
 
-    if (serviceOrder.tenantId.toString() !== tenantId) {
-      return left(new NotAllowedError())
-    }
-
-    const technician = await this.usersRepository.findById(technicianId)
+    const technician = await this.usersRepository.findById(
+      tenantId,
+      technicianId,
+    )
 
     // Someone deactivated left the team and takes no new orders
-    if (
-      !technician ||
-      !technician.isActive ||
-      technician.tenantId.toString() !== tenantId
-    ) {
+    if (!technician || !technician.isActive) {
       return left(new ResourceNotFoundError())
     }
 

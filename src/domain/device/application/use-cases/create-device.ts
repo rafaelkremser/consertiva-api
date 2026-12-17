@@ -47,9 +47,12 @@ export class CreateDeviceUseCase {
     accessories,
     notes,
   }: CreateDeviceUseCaseRequest): Promise<CreateDeviceUseCaseResponse> {
-    const customer = await this.customersRepository.findById(customerId)
+    const customer = await this.customersRepository.findById(
+      tenantId,
+      customerId,
+    )
 
-    if (!customer || customer.tenantId.toString() !== tenantId) {
+    if (!customer) {
       return left(new ResourceNotFoundError())
     }
 

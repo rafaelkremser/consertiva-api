@@ -42,13 +42,12 @@ export class RefreshAccessTokenUseCase {
 
     // Read from the database, not the old token, so a deactivated user or
     // tenant loses access and a role change applies on the next renewal
-    const user = await this.usersRepository.findById(claims.sub)
+    const user = await this.usersRepository.findById(
+      claims.tenantId,
+      claims.sub,
+    )
 
-    if (
-      !user ||
-      !user.isActive ||
-      user.tenantId.toString() !== claims.tenantId
-    ) {
+    if (!user || !user.isActive) {
       return left(new InvalidRefreshTokenError())
     }
 

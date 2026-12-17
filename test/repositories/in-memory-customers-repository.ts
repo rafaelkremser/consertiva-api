@@ -8,8 +8,13 @@ import { Customer } from '@/domain/customer/enterprise/entities/customer'
 export class InMemoryCustomersRepository implements CustomersRepository {
   public items: Customer[] = []
 
-  async findById(id: string) {
-    return this.items.find((item) => item.id.toString() === id) ?? null
+  async findById(tenantId: string, id: string) {
+    return (
+      this.items.find(
+        (item) =>
+          item.id.toString() === id && item.tenantId.toString() === tenantId,
+      ) ?? null
+    )
   }
 
   async findByPhone(tenantId: string, phone: string) {

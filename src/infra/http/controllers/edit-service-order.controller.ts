@@ -2,7 +2,6 @@ import {
   BadRequestException,
   Body,
   Controller,
-  ForbiddenException,
   HttpCode,
   NotFoundException,
   Param,
@@ -17,7 +16,6 @@ import { UserPayload } from '@/infra/auth/jwt.strategy'
 import { Roles } from '@/infra/auth/roles.decorator'
 import { EditServiceOrderUseCase } from '@/domain/service-order/application/use-cases/edit-service-order'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { ServiceOrderPresenter } from '../presenters/service-order-presenter'
 
 // Fields not listed are dropped, technicianId among them: a technician can
@@ -65,8 +63,6 @@ export class EditServiceOrderController {
       switch (error.constructor) {
         case ResourceNotFoundError:
           throw new NotFoundException(error.message)
-        case NotAllowedError:
-          throw new ForbiddenException(error.message)
         default:
           throw new BadRequestException(error.message)
       }

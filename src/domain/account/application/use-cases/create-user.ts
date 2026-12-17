@@ -40,14 +40,9 @@ export class CreateUserUseCase {
     role = 'TECHNICIAN',
   }: CreateUserUseCaseRequest): Promise<CreateUserUseCaseResponse> {
     // Loaded from the database, not the token, so a role change applies at once
-    const creator = await this.usersRepository.findById(creatorId)
+    const creator = await this.usersRepository.findById(tenantId, creatorId)
 
-    if (
-      !creator ||
-      !creator.isActive ||
-      creator.tenantId.toString() !== tenantId ||
-      !creator.canAssignRole(role)
-    ) {
+    if (!creator || !creator.isActive || !creator.canAssignRole(role)) {
       return left(new NotAllowedError())
     }
 

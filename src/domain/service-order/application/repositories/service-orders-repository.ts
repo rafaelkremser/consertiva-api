@@ -44,7 +44,8 @@ export interface TechnicianTotalsPeriod {
 }
 
 export abstract class ServiceOrdersRepository {
-  abstract findById(id: string): Promise<ServiceOrder | null>
+  // Only among the tenant's records: another tenant's id finds nothing
+  abstract findById(tenantId: string, id: string): Promise<ServiceOrder | null>
   abstract findByNumber(
     tenantId: string,
     number: number,

@@ -3,7 +3,6 @@ import { Either, left, right } from '@/core/either'
 import { TransactionManager } from '@/core/transactions/transaction-manager'
 import { UniqueEntityID } from '@/core/entities/unique-entity-id'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { ServiceOrdersRepository } from '../repositories/service-orders-repository'
 import { ServiceOrderHistoryRepository } from '../repositories/service-order-history-repository'
 import { ServiceOrderHistory } from '../../enterprise/entities/service-order-history'
@@ -38,7 +37,7 @@ interface RegisterCustomerNoticeUseCaseRequest {
 }
 
 type RegisterCustomerNoticeUseCaseResponse = Either<
-  ResourceNotFoundError | NotAllowedError,
+  ResourceNotFoundError,
   {
     serviceOrder: ServiceOrder
   }
@@ -61,15 +60,13 @@ export class RegisterCustomerNoticeUseCase {
     channel,
     notes,
   }: RegisterCustomerNoticeUseCaseRequest): Promise<RegisterCustomerNoticeUseCaseResponse> {
-    const serviceOrder =
-      await this.serviceOrdersRepository.findById(serviceOrderId)
+    const serviceOrder = await this.serviceOrdersRepository.findById(
+      tenantId,
+      serviceOrderId,
+    )
 
     if (!serviceOrder) {
       return left(new ResourceNotFoundError())
-    }
-
-    if (serviceOrder.tenantId.toString() !== tenantId) {
-      return left(new NotAllowedError())
     }
 
     serviceOrder.registerCustomerNotice()

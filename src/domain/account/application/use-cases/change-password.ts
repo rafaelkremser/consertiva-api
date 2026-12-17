@@ -6,6 +6,7 @@ import { UsersRepository } from '../repositories/users-repository'
 import { WrongCredentialsError } from './errors/wrong-credentials-error'
 
 interface ChangePasswordUseCaseRequest {
+  tenantId: string
   userId: string
   currentPassword: string
   newPassword: string
@@ -27,11 +28,12 @@ export class ChangePasswordUseCase {
   ) {}
 
   async execute({
+    tenantId,
     userId,
     currentPassword,
     newPassword,
   }: ChangePasswordUseCaseRequest): Promise<ChangePasswordUseCaseResponse> {
-    const user = await this.usersRepository.findById(userId)
+    const user = await this.usersRepository.findById(tenantId, userId)
 
     if (!user || !user.isActive) {
       return left(new NotAllowedError())

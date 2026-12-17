@@ -49,6 +49,7 @@ export class ChangePasswordController {
     @CurrentUser() user: UserPayload,
   ) {
     const result = await this.changePassword.execute({
+      tenantId: user.tenantId,
       userId: user.sub,
       currentPassword: body.currentPassword,
       newPassword: body.newPassword,

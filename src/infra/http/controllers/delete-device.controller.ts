@@ -3,7 +3,6 @@ import {
   ConflictException,
   Controller,
   Delete,
-  ForbiddenException,
   HttpCode,
   NotFoundException,
   Param,
@@ -14,7 +13,6 @@ import { UserPayload } from '@/infra/auth/jwt.strategy'
 import { Roles } from '@/infra/auth/roles.decorator'
 import { DeleteDeviceUseCase } from '@/domain/device/application/use-cases/delete-device'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { DeviceHasServiceOrdersError } from '@/domain/device/application/use-cases/errors/device-has-service-orders-error'
 
 @ApiTags('Devices')
@@ -41,8 +39,6 @@ export class DeleteDeviceController {
       switch (error.constructor) {
         case ResourceNotFoundError:
           throw new NotFoundException(error.message)
-        case NotAllowedError:
-          throw new ForbiddenException(error.message)
         case DeviceHasServiceOrdersError:
           throw new ConflictException(error.message)
         default:

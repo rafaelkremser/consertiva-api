@@ -34,8 +34,13 @@ export class InMemoryServiceOrdersRepository implements ServiceOrdersRepository 
     private usersRepository = new InMemoryUsersRepository(),
   ) {}
 
-  async findById(id: string) {
-    return this.items.find((item) => item.id.toString() === id) ?? null
+  async findById(tenantId: string, id: string) {
+    return (
+      this.items.find(
+        (item) =>
+          item.id.toString() === id && item.tenantId.toString() === tenantId,
+      ) ?? null
+    )
   }
 
   async findByNumber(tenantId: string, number: number) {

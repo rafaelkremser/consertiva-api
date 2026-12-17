@@ -11,9 +11,9 @@ import { PrismaUserMapper } from '../mappers/prisma-user-mapper'
 export class PrismaUsersRepository implements UsersRepository {
   constructor(private prisma: PrismaService) {}
 
-  async findById(id: string): Promise<User | null> {
+  async findById(tenantId: string, id: string): Promise<User | null> {
     const user = await this.prisma.client.user.findUnique({
-      where: { id },
+      where: { id, tenantId },
     })
 
     if (!user) {

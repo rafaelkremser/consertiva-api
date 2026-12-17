@@ -2,7 +2,6 @@ import {
   BadRequestException,
   Body,
   Controller,
-  ForbiddenException,
   HttpCode,
   NotFoundException,
   Param,
@@ -16,7 +15,6 @@ import { UserPayload } from '@/infra/auth/jwt.strategy'
 import { Roles } from '@/infra/auth/roles.decorator'
 import { AssignTechnicianUseCase } from '@/domain/service-order/application/use-cases/assign-technician'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { ServiceOrderPresenter } from '../presenters/service-order-presenter'
 
 const assignTechnicianBodySchema = z.object({
@@ -56,8 +54,6 @@ export class AssignTechnicianController {
       switch (error.constructor) {
         case ResourceNotFoundError:
           throw new NotFoundException(error.message)
-        case NotAllowedError:
-          throw new ForbiddenException(error.message)
         default:
           throw new BadRequestException(error.message)
       }

@@ -7,8 +7,13 @@ import { User } from '@/domain/account/enterprise/entities/user'
 export class InMemoryUsersRepository implements UsersRepository {
   public items: User[] = []
 
-  async findById(id: string) {
-    return this.items.find((item) => item.id.toString() === id) ?? null
+  async findById(tenantId: string, id: string) {
+    return (
+      this.items.find(
+        (item) =>
+          item.id.toString() === id && item.tenantId.toString() === tenantId,
+      ) ?? null
+    )
   }
 
   async findByEmail(tenantId: string, email: string) {

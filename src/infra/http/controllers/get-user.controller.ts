@@ -22,6 +22,7 @@ export class GetUserController {
   @Get()
   async handle(@CurrentUser() user: UserPayload) {
     const result = await this.getUser.execute({
+      tenantId: user.tenantId,
       id: user.sub,
     })
 

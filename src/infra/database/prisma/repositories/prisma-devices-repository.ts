@@ -12,9 +12,9 @@ import { PrismaDeviceMapper } from '../mappers/prisma-device-mapper'
 export class PrismaDevicesRepository implements DevicesRepository {
   constructor(private prisma: PrismaService) {}
 
-  async findById(id: string): Promise<Device | null> {
+  async findById(tenantId: string, id: string): Promise<Device | null> {
     const device = await this.prisma.client.device.findUnique({
-      where: { id },
+      where: { id, tenantId },
     })
 
     if (!device) {

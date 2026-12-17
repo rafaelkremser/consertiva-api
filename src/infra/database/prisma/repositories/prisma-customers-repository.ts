@@ -26,9 +26,9 @@ function whereNameContains(
 export class PrismaCustomersRepository implements CustomersRepository {
   constructor(private prisma: PrismaService) {}
 
-  async findById(id: string): Promise<Customer | null> {
+  async findById(tenantId: string, id: string): Promise<Customer | null> {
     const customer = await this.prisma.client.customer.findUnique({
-      where: { id },
+      where: { id, tenantId },
     })
 
     if (!customer) {

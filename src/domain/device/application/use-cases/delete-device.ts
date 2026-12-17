@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { Either, left, right } from '@/core/either'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { ServiceOrdersRepository } from '@/domain/service-order/application/repositories/service-orders-repository'
 import { DevicesRepository } from '../repositories/devices-repository'
 import { DeviceHasServiceOrdersError } from './errors/device-has-service-orders-error'
@@ -12,7 +11,7 @@ interface DeleteDeviceUseCaseRequest {
 }
 
 type DeleteDeviceUseCaseResponse = Either<
-  ResourceNotFoundError | NotAllowedError | DeviceHasServiceOrdersError,
+  ResourceNotFoundError | DeviceHasServiceOrdersError,
   null
 >
 
@@ -27,14 +26,10 @@ export class DeleteDeviceUseCase {
     tenantId,
     deviceId,
   }: DeleteDeviceUseCaseRequest): Promise<DeleteDeviceUseCaseResponse> {
-    const device = await this.devicesRepository.findById(deviceId)
+    const device = await this.devicesRepository.findById(tenantId, deviceId)
 
     if (!device) {
       return left(new ResourceNotFoundError())
-    }
-
-    if (device.tenantId.toString() !== tenantId) {
-      return left(new NotAllowedError())
     }
 
     // Service orders are the store's history, so they keep their device

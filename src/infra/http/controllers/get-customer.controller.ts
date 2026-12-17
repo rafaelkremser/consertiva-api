@@ -1,7 +1,6 @@
 import {
   BadRequestException,
   Controller,
-  ForbiddenException,
   Get,
   NotFoundException,
   Param,
@@ -12,7 +11,6 @@ import { UserPayload } from '@/infra/auth/jwt.strategy'
 import { ALL_ROLES, Roles } from '@/infra/auth/roles.decorator'
 import { GetCustomerUseCase } from '@/domain/customer/application/use-cases/get-customer'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { CustomerPresenter } from '../presenters/customer-presenter'
 
 @ApiTags('Customers')
@@ -38,8 +36,6 @@ export class GetCustomerController {
       switch (error.constructor) {
         case ResourceNotFoundError:
           throw new NotFoundException(error.message)
-        case NotAllowedError:
-          throw new ForbiddenException(error.message)
         default:
           throw new BadRequestException(error.message)
       }

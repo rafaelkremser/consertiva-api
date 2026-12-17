@@ -3,7 +3,7 @@ import { InMemoryServiceOrdersRepository } from 'test/repositories/in-memory-ser
 import { InMemoryServiceOrderItemsRepository } from 'test/repositories/in-memory-service-order-items-repository'
 import { makeDevice } from 'test/factories/make-device'
 import { makeServiceOrder } from 'test/factories/make-service-order'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
+import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
 import { DeleteDeviceUseCase } from './delete-device'
 import { DeviceHasServiceOrdersError } from './errors/device-has-service-orders-error'
 
@@ -69,7 +69,7 @@ describe('Delete Device', () => {
       deviceId: device.id.toString(),
     })
 
-    expect(result.value).toBeInstanceOf(NotAllowedError)
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError)
     expect(devicesRepository.items).toHaveLength(1)
   })
 })

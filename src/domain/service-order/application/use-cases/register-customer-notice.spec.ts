@@ -4,7 +4,7 @@ import { InMemoryServiceOrderHistoryRepository } from 'test/repositories/in-memo
 import { FakeTransactionManager } from 'test/transactions/fake-transaction-manager'
 import { makeServiceOrder } from 'test/factories/make-service-order'
 import { UniqueEntityID } from '@/core/entities/unique-entity-id'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
+import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
 import { RegisterCustomerNoticeUseCase } from './register-customer-notice'
 
 let serviceOrdersRepository: InMemoryServiceOrdersRepository
@@ -78,7 +78,7 @@ describe('Register Customer Notice', () => {
       channel: 'WHATSAPP',
     })
 
-    expect(result.value).toBeInstanceOf(NotAllowedError)
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError)
     expect(serviceOrdersRepository.items[0].needsCustomerNotice).toBe(true)
     expect(historyRepository.items).toHaveLength(0)
   })

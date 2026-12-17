@@ -3,7 +3,6 @@ import {
   ConflictException,
   Controller,
   Delete,
-  ForbiddenException,
   HttpCode,
   NotFoundException,
   Param,
@@ -14,7 +13,6 @@ import { UserPayload } from '@/infra/auth/jwt.strategy'
 import { Roles } from '@/infra/auth/roles.decorator'
 import { DeleteCustomerUseCase } from '@/domain/customer/application/use-cases/delete-customer'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { CustomerHasServiceOrdersError } from '@/domain/customer/application/use-cases/errors/customer-has-service-orders-error'
 
 @ApiTags('Customers')
@@ -41,8 +39,6 @@ export class DeleteCustomerController {
       switch (error.constructor) {
         case ResourceNotFoundError:
           throw new NotFoundException(error.message)
-        case NotAllowedError:
-          throw new ForbiddenException(error.message)
         case CustomerHasServiceOrdersError:
           throw new ConflictException(error.message)
         default:

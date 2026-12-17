@@ -130,6 +130,15 @@ Plano para levar a API até a produção. É a referência única do que já foi
   - **Onde vale:** em toda rota em que se escolhe uma senha: a do dono no cadastro (`POST /accounts`), a de quem entra na equipe (`POST /users`) e a nova, na troca da própria senha (`PATCH /user/password`). O mínimo fica num lugar só, `src/infra/http/schemas/password.ts`.
   - **O login não confere o tamanho:** uma senha escolhida antes, com 6 ou 7 caracteres, continua entrando, até a pessoa alterá-la.
   - **Testes:** de unidade, o limite (7 caracteres recusados, 8 aceitos); de ponta a ponta, as três rotas recusando 7 e aceitando 8; e de mutação, o mínimo de 6 de volta em cada rota, pego pelo teste de ponta a ponta.
+- A busca por id passou a exigir a loja, em 2026-12-17, a pedido do dono do projeto.
+  - **Antes:** o `findById` dos repositórios buscava só pelo id, e cada caso de uso conferia depois se o registro era da loja de quem pede, respondendo 403. Um caso de uso novo que esquecesse a conferência daria acesso aos dados de outra loja, e o 403 revelava que o id existia em alguma loja.
+  - **Agora:** o `findById` de usuários, clientes, aparelhos e OS recebe a loja (`findById(tenantId, id)`) e filtra na própria consulta. O registro de outra loja nem é encontrado, e a resposta é 404, a mesma de um id que não existe. Um caso de uso novo não compila sem informar a loja.
+  - **O que saiu:** as conferências depois da busca, em 20 casos de uso, e o 403 que elas davam em 14 rotas. Os 403 por papel continuam (por exemplo, o administrador que tenta alterar o dono).
+  - **A busca da loja** (`TenantsRepository.findById`) continua só pelo id, porque a própria loja é o escopo.
+  - **Testes:**
+    - de unidade: os 7 testes de registro de outra loja passaram a esperar "não encontrado";
+    - de ponta a ponta: as 21 tentativas do teste de isolamento passaram a exigir 404;
+    - de mutação: com o filtro da loja tirado da busca da OS, e depois da busca de usuários, o teste de isolamento falhou.
 
 **A4 e A13: métricas.** Feito.
 - **`GET /metrics/operations`,** para todos os papéis: OS por status (todos os status, os vazios com zero), em andamento (de "Aberta" a "Aguardando peças", `ACTIVE_STATUSES`), atrasadas (em andamento com a previsão antes de hoje), prontas para retirada e esperando aviso.
@@ -227,14 +236,14 @@ Plano para levar a API até a produção. É a referência única do que já foi
   - **loja aguardando aprovação:** com `TENANT_AUTO_APPROVAL` desligado, o login responde 403 até a loja ser liberada;
   - **isolamento entre lojas:**
     - a loja A tenta ler, editar, apagar ou usar pelo ID cada coisa da loja B: cliente, aparelho, OS, item, histórico, aviso, técnico, e a OS também pelo número;
-    - são 21 tentativas, todas recusadas com 403 ou 404, e os registros da B continuam iguais;
+    - são 21 tentativas, todas respondidas com 404, como se o registro não existisse, e os registros da B continuam iguais;
     - as duas lojas têm uma OS número 1, e a A, pedindo esse número, recebe a dela;
     - a lista de aparelhos de um cliente da B volta vazia, como para um cliente que não existe;
     - as listas e as métricas da A só mostram o que é dela;
   - **a OS completa:** numeração por loja, a busca pelo número (A16), o problema relatado curto (A15), itens, os limites dos valores (A17), desconto, técnico, os dois avisos, a entrega, o histórico e o faturamento no Início;
   - **os papéis:** cada rota da matriz para dono, administrador, técnico e atendente, e o 401 sem sessão;
   - **a rota de saúde e a loja demo:** detalhadas no P2-3 e em "Loja demo para recrutadores".
-- **Prova:** com a conferência de loja desligada de propósito na leitura da OS, o teste de isolamento falhou.
+- **Prova:** com a conferência de loja desligada de propósito na leitura da OS, o teste de isolamento falhou. Em 2026-12-17, o mesmo com o filtro da loja tirado da busca da OS e da busca de usuários.
 - **Regra para rotas novas:** toda rota que recebe um ID entra na lista de `test/e2e/tenant-isolation.e2e-spec.ts`. Como o isolamento entre lojas é só da aplicação (sem RLS no banco), é esse teste que o compensa.
 - **Os testes não usam o `.env`:** eles exigem o banco temporário (sem ele, param na hora) e geram um par de chaves JWT próprio.
 
@@ -423,6 +432,7 @@ O primeiro deploy foi em 2026-12-16, e os itens marcados foram conferidos nele.
 | 2026-12-16 | Licença "todos os direitos reservados" (`LICENSE` e `"license": "UNLICENSED"`), com o código aberto para leitura e avaliação | O repositório é público para recrutadores avaliarem, mas a Consertiva é um produto, e uma licença aberta deixaria qualquer um usar o código num serviço concorrente | MIT ou outra licença aberta; nenhum arquivo de licença, que tem o mesmo efeito legal mas não diz nada a quem lê |
 | 2026-12-16 | Os limites dos valores na validação das rotas, com o Zod, espelhando as colunas (`Decimal(10, 2)` e `Int`) | O limite vem de como o valor é guardado, e a rota é onde a entrada já é conferida: um valor recusado ali nem chega ao caso de uso. O total do item é conferido em centavos, porque em ponto flutuante 41 × 2.439.024,39, que dá exatamente o limite, passaria dele | Conferir na entidade, que não sabe o tamanho das colunas; deixar o banco recusar e traduzir o erro do Prisma em 400, que só avisaria depois de tentar gravar; um teto de negócio menor, que ninguém pediu |
 | 2026-12-17 | Senha nova com pelo menos 8 caracteres, no cadastro, na equipe e na troca da própria senha; o login aceita qualquer tamanho | Pedido do dono do projeto: 6 caracteres é pouco, e o comum hoje é exigir pelo menos 8. Sem conferir o tamanho no login, quem escolheu uma senha curta antes continua entrando | Manter 6; obrigar quem tem uma senha curta a trocá-la, o que exigiria saber o tamanho dela, que o hash não guarda |
+| 2026-12-17 | A busca por id recebe a loja e filtra na consulta (`findById(tenantId, id)`); o registro de outra loja dá 404 | Antes, cada caso de uso conferia a loja depois de buscar, e esquecer a conferência num caso de uso novo daria acesso aos dados de outra loja. Agora o compilador exige a loja, e o 404 não revela que o id existe em outra loja | Manter a conferência depois da busca, com 403; Row-Level Security no Postgres, que continua para quando houver clientes pagantes |
 
 ### Matriz de papéis
 

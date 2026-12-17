@@ -6,7 +6,7 @@ import { FakeTransactionManager } from 'test/transactions/fake-transaction-manag
 import { makeCustomer } from 'test/factories/make-customer'
 import { makeDevice } from 'test/factories/make-device'
 import { makeServiceOrder } from 'test/factories/make-service-order'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
+import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
 import { DeleteCustomerUseCase } from './delete-customer'
 import { CustomerHasServiceOrdersError } from './errors/customer-has-service-orders-error'
 
@@ -84,7 +84,7 @@ describe('Delete Customer', () => {
       customerId: customer.id.toString(),
     })
 
-    expect(result.value).toBeInstanceOf(NotAllowedError)
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError)
     expect(customersRepository.items).toHaveLength(1)
   })
 })

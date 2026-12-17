@@ -2,8 +2,12 @@ import { PaginationParams } from '@/core/repositories/pagination-params'
 import { Customer } from '../../enterprise/entities/customer'
 
 export abstract class CustomersRepository {
-  abstract findById(id: string): Promise<Customer | null>
-  abstract findByPhone(tenantId: string, phone: string): Promise<Customer | null>
+  // Only among the tenant's records: another tenant's id finds nothing
+  abstract findById(tenantId: string, id: string): Promise<Customer | null>
+  abstract findByPhone(
+    tenantId: string,
+    phone: string,
+  ): Promise<Customer | null>
   abstract findMany(
     tenantId: string,
     params: PaginationParams,

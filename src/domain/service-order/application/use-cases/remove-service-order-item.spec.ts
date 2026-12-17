@@ -4,7 +4,6 @@ import { makeServiceOrder } from 'test/factories/make-service-order'
 import { makeServiceOrderItem } from 'test/factories/make-service-order-item'
 import { UniqueEntityID } from '@/core/entities/unique-entity-id'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { ServiceOrderItem } from '../../enterprise/entities/service-order-item'
 import { ServiceOrderItemList } from '../../enterprise/entities/service-order-item-list'
 import { RemoveServiceOrderItemUseCase } from './remove-service-order-item'
@@ -79,7 +78,7 @@ describe('Remove Service Order Item', () => {
 
     const result = await sut.execute(request(serviceOrder.id, item.id))
 
-    expect(result.value).toBeInstanceOf(NotAllowedError)
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError)
     expect(itemsRepository.items).toHaveLength(1)
   })
 })

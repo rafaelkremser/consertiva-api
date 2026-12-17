@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { Either, left, right } from '@/core/either'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { Device } from '../../enterprise/entities/device'
 import { DevicesRepository } from '../repositories/devices-repository'
 
@@ -11,7 +10,7 @@ interface GetDeviceUseCaseRequest {
 }
 
 type GetDeviceUseCaseResponse = Either<
-  ResourceNotFoundError | NotAllowedError,
+  ResourceNotFoundError,
   {
     device: Device
   }
@@ -25,14 +24,10 @@ export class GetDeviceUseCase {
     tenantId,
     deviceId,
   }: GetDeviceUseCaseRequest): Promise<GetDeviceUseCaseResponse> {
-    const device = await this.devicesRepository.findById(deviceId)
+    const device = await this.devicesRepository.findById(tenantId, deviceId)
 
     if (!device) {
       return left(new ResourceNotFoundError())
-    }
-
-    if (device.tenantId.toString() !== tenantId) {
-      return left(new NotAllowedError())
     }
 
     return right({

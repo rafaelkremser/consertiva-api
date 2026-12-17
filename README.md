@@ -52,8 +52,8 @@ Algumas regras valem para o código todo:
 - **Toda tabela tem `tenantId`.** A loja vem do JWT, nunca do corpo do pedido.
 - **O login leva o endereço da loja** (`tenantSlug`). Assim, o mesmo e-mail pode existir em duas lojas sem ninguém entrar na loja errada.
 - **O número da OS é contado por loja.** Cada loja vê a sua OS nº 1, nº 2, nº 3.
-- **O isolamento fica nos casos de uso:** depois de buscar um registro, eles conferem se é da loja de quem pede. Não há Row-Level Security no Postgres; a decisão e o preço dela estão no roadmap.
-- **Um teste de ponta a ponta prova isso.** Em [`test/e2e/tenant-isolation.e2e-spec.ts`](test/e2e/tenant-isolation.e2e-spec.ts), uma loja tenta ler, editar e apagar os registros de outra, por todas as rotas que recebem um id ou um número, e precisa receber 403 ou 404. Toda rota nova entra nessa lista.
+- **O isolamento fica na própria consulta:** toda busca por id recebe também a loja de quem pede (`findById(tenantId, id)`), e as listas filtram pela loja. O registro de outra loja nem é encontrado, e um caso de uso novo não compila sem informar a loja. Não há Row-Level Security no Postgres; a decisão e o preço dela estão no roadmap.
+- **Um teste de ponta a ponta prova isso.** Em [`test/e2e/tenant-isolation.e2e-spec.ts`](test/e2e/tenant-isolation.e2e-spec.ts), uma loja tenta ler, editar e apagar os registros de outra, por todas as rotas que recebem um id ou um número, e precisa receber 404, como se o registro não existisse. Toda rota nova entra nessa lista.
 
 ## Papéis
 

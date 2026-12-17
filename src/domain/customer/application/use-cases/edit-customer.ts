@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { Either, left, right } from '@/core/either'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { Customer } from '../../enterprise/entities/customer'
 import { CustomersRepository } from '../repositories/customers-repository'
 
@@ -24,7 +23,7 @@ interface EditCustomerUseCaseRequest {
 }
 
 type EditCustomerUseCaseResponse = Either<
-  ResourceNotFoundError | NotAllowedError,
+  ResourceNotFoundError,
   {
     customer: Customer
   }
@@ -51,14 +50,13 @@ export class EditCustomerUseCase {
     zipCode,
     notes,
   }: EditCustomerUseCaseRequest): Promise<EditCustomerUseCaseResponse> {
-    const customer = await this.customersRepository.findById(customerId)
+    const customer = await this.customersRepository.findById(
+      tenantId,
+      customerId,
+    )
 
     if (!customer) {
       return left(new ResourceNotFoundError())
-    }
-
-    if (customer.tenantId.toString() !== tenantId) {
-      return left(new NotAllowedError())
     }
 
     customer.name = name

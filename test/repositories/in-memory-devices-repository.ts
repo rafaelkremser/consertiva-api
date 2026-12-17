@@ -8,8 +8,13 @@ import { Device } from '@/domain/device/enterprise/entities/device'
 export class InMemoryDevicesRepository implements DevicesRepository {
   public items: Device[] = []
 
-  async findById(id: string) {
-    return this.items.find((item) => item.id.toString() === id) ?? null
+  async findById(tenantId: string, id: string) {
+    return (
+      this.items.find(
+        (item) =>
+          item.id.toString() === id && item.tenantId.toString() === tenantId,
+      ) ?? null
+    )
   }
 
   async findManyByCustomerId(

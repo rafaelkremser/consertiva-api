@@ -19,6 +19,7 @@ describe('Change Password', () => {
     usersRepository.items.push(user)
 
     const result = await sut.execute({
+      tenantId: user.tenantId.toString(),
       userId: user.id.toString(),
       currentPassword: 'antiga',
       newPassword: 'nova-senha',
@@ -33,6 +34,7 @@ describe('Change Password', () => {
     usersRepository.items.push(user)
 
     const result = await sut.execute({
+      tenantId: user.tenantId.toString(),
       userId: user.id.toString(),
       currentPassword: 'chute',
       newPassword: 'nova-senha',
@@ -47,6 +49,7 @@ describe('Change Password', () => {
     usersRepository.items.push(user)
 
     const result = await sut.execute({
+      tenantId: user.tenantId.toString(),
       userId: user.id.toString(),
       currentPassword: 'antiga',
       newPassword: 'nova-senha',

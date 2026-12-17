@@ -5,6 +5,7 @@ import { User } from '../../enterprise/entities/user'
 import { UsersRepository } from '../repositories/users-repository'
 
 interface GetUserUseCaseRequest {
+  tenantId: string
   id: string
 }
 
@@ -20,9 +21,10 @@ export class GetUserUseCase {
   constructor(private usersRepository: UsersRepository) {}
 
   async execute({
+    tenantId,
     id,
   }: GetUserUseCaseRequest): Promise<GetUserUseCaseResponse> {
-    const user = await this.usersRepository.findById(id)
+    const user = await this.usersRepository.findById(tenantId, id)
 
     if (!user) {
       return left(new ResourceNotFoundError())

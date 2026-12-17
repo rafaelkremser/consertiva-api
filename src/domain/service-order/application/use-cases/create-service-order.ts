@@ -3,7 +3,10 @@ import { Either, left, right } from '@/core/either'
 import { TransactionManager } from '@/core/transactions/transaction-manager'
 import { UniqueEntityID } from '@/core/entities/unique-entity-id'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
-import { ServiceOrder, OrderPriority } from '../../enterprise/entities/service-order'
+import {
+  ServiceOrder,
+  OrderPriority,
+} from '../../enterprise/entities/service-order'
 import { ServiceOrdersRepository } from '../repositories/service-orders-repository'
 import { CustomersRepository } from '@/domain/customer/application/repositories/customers-repository'
 import { DevicesRepository } from '@/domain/device/application/repositories/devices-repository'
@@ -43,15 +46,18 @@ export class CreateServiceOrderUseCase {
     estimatedDate,
     internalNotes,
   }: CreateServiceOrderUseCaseRequest): Promise<CreateServiceOrderUseCaseResponse> {
-    const customer = await this.customersRepository.findById(customerId)
+    const customer = await this.customersRepository.findById(
+      tenantId,
+      customerId,
+    )
 
-    if (!customer || customer.tenantId.toString() !== tenantId) {
+    if (!customer) {
       return left(new ResourceNotFoundError())
     }
 
-    const device = await this.devicesRepository.findById(deviceId)
+    const device = await this.devicesRepository.findById(tenantId, deviceId)
 
-    if (!device || device.tenantId.toString() !== tenantId) {
+    if (!device) {
       return left(new ResourceNotFoundError())
     }
 

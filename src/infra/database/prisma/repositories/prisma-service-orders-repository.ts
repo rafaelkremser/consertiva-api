@@ -106,9 +106,9 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
     private serviceOrderItemsRepository: ServiceOrderItemsRepository,
   ) {}
 
-  async findById(id: string): Promise<ServiceOrder | null> {
+  async findById(tenantId: string, id: string): Promise<ServiceOrder | null> {
     const serviceOrder = await this.prisma.client.serviceOrder.findUnique({
-      where: { id },
+      where: { id, tenantId },
       include: withItems,
     })
 

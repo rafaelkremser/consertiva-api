@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common'
 import { Either, left, right } from '@/core/either'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
-import { ServiceOrderItem, ItemType } from '../../enterprise/entities/service-order-item'
+import {
+  ServiceOrderItem,
+  ItemType,
+} from '../../enterprise/entities/service-order-item'
 import { ServiceOrdersRepository } from '../repositories/service-orders-repository'
 
 interface AddServiceOrderItemUseCaseRequest {
@@ -15,7 +17,7 @@ interface AddServiceOrderItemUseCaseRequest {
 }
 
 type AddServiceOrderItemUseCaseResponse = Either<
-  ResourceNotFoundError | NotAllowedError,
+  ResourceNotFoundError,
   { item: ServiceOrderItem }
 >
 
@@ -31,15 +33,13 @@ export class AddServiceOrderItemUseCase {
     quantity,
     unitPrice,
   }: AddServiceOrderItemUseCaseRequest): Promise<AddServiceOrderItemUseCaseResponse> {
-    const serviceOrder =
-      await this.serviceOrdersRepository.findById(serviceOrderId)
+    const serviceOrder = await this.serviceOrdersRepository.findById(
+      tenantId,
+      serviceOrderId,
+    )
 
     if (!serviceOrder) {
       return left(new ResourceNotFoundError())
-    }
-
-    if (serviceOrder.tenantId.toString() !== tenantId) {
-      return left(new NotAllowedError())
     }
 
     const item = ServiceOrderItem.create({

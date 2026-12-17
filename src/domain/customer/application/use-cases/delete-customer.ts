@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { Either, left, right } from '@/core/either'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
-import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { TransactionManager } from '@/core/transactions/transaction-manager'
 import { DevicesRepository } from '@/domain/device/application/repositories/devices-repository'
 import { ServiceOrdersRepository } from '@/domain/service-order/application/repositories/service-orders-repository'
@@ -14,7 +13,7 @@ interface DeleteCustomerUseCaseRequest {
 }
 
 type DeleteCustomerUseCaseResponse = Either<
-  ResourceNotFoundError | NotAllowedError | CustomerHasServiceOrdersError,
+  ResourceNotFoundError | CustomerHasServiceOrdersError,
   null
 >
 
@@ -31,14 +30,13 @@ export class DeleteCustomerUseCase {
     tenantId,
     customerId,
   }: DeleteCustomerUseCaseRequest): Promise<DeleteCustomerUseCaseResponse> {
-    const customer = await this.customersRepository.findById(customerId)
+    const customer = await this.customersRepository.findById(
+      tenantId,
+      customerId,
+    )
 
     if (!customer) {
       return left(new ResourceNotFoundError())
-    }
-
-    if (customer.tenantId.toString() !== tenantId) {
-      return left(new NotAllowedError())
     }
 
     // Service orders are the store's history, so they keep their customer

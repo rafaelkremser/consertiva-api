@@ -3,8 +3,9 @@ import { createApp } from './app'
 import { addTeamMember, createServiceOrder, openStore } from './api'
 
 // Stores are kept apart only by the application (no row-level security in
-// the database), so every route that takes an id is tried here with another
-// store's records. A new route that takes an id goes in this list
+// the database): every lookup by id takes the store too. Every route that
+// takes an id is tried here with another store's records. A new route that
+// takes an id goes in this list
 describe('Isolation between stores', () => {
   let app: INestApplication
   let storeA: Awaited<ReturnType<typeof openStore>>
@@ -185,12 +186,14 @@ describe('Isolation between stores', () => {
     ],
   ]
 
+  // Not found, as if the record did not exist: a 403 would tell that the id
+  // belongs to some other store
   it.each(attempts)('should not let another store %s', async (_, attempt) => {
     const [method, path, body] = attempt(records)
 
     const response = await storeA.as[method](path).send(body)
 
-    expect([403, 404]).toContain(response.status)
+    expect(response.status).toBe(404)
   })
 
   // Both stores have an order number 1: each one reads its own

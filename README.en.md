@@ -52,8 +52,8 @@ A few rules hold across the code:
 - **Every table has a `tenantId`.** The shop comes from the JWT, never from the request body.
 - **Signing in includes the shop's address** (`tenantSlug`). This way the same email can exist in two shops without anyone landing in the wrong one.
 - **Service order numbers are counted per shop.** Each shop sees its own order no. 1, no. 2, no. 3.
-- **Isolation lives in the use cases:** after fetching a record, they check that it belongs to the requester's shop. There is no Row-Level Security in Postgres; the decision and its cost are in the roadmap.
-- **An end-to-end test proves it.** In [`test/e2e/tenant-isolation.e2e-spec.ts`](test/e2e/tenant-isolation.e2e-spec.ts), one shop tries to read, edit and delete another shop's records through every route that takes an id or a number, and must get 403 or 404. Every new route joins that list.
+- **Isolation lives in the query itself:** every lookup by id also takes the requester's shop (`findById(tenantId, id)`), and lists filter by shop. Another shop's record is simply not found, and a new use case does not compile without the shop. There is no Row-Level Security in Postgres; the decision and its cost are in the roadmap.
+- **An end-to-end test proves it.** In [`test/e2e/tenant-isolation.e2e-spec.ts`](test/e2e/tenant-isolation.e2e-spec.ts), one shop tries to read, edit and delete another shop's records through every route that takes an id or a number, and must get 404, as if the record did not exist. Every new route joins that list.
 
 ## Roles
 
