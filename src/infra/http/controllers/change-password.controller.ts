@@ -15,6 +15,7 @@ import { CurrentUser } from '@/infra/auth/current-user.decorator'
 import { UserPayload } from '@/infra/auth/jwt.strategy'
 import { ALL_ROLES, Roles } from '@/infra/auth/roles.decorator'
 import { LOGIN_RATE_LIMIT } from '../rate-limit'
+import { newPasswordSchema } from '@/infra/http/schemas/password'
 import { ChangePasswordUseCase } from '@/domain/account/application/use-cases/change-password'
 import { WrongCredentialsError } from '@/domain/account/application/use-cases/errors/wrong-credentials-error'
 import { NotAllowedError } from '@/core/errors/not-allowed-error'
@@ -22,7 +23,7 @@ import { NotAllowedError } from '@/core/errors/not-allowed-error'
 // The same minimum as when someone is added to the team
 const changePasswordBodySchema = z.object({
   currentPassword: z.string().min(1),
-  newPassword: z.string().min(6),
+  newPassword: newPasswordSchema,
 })
 
 const bodyValidationPipe = new ZodValidationPipe(changePasswordBodySchema)

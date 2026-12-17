@@ -14,6 +14,7 @@ import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe'
 import { Public } from '@/infra/auth/public'
 import { EnvService } from '@/infra/env/env.service'
 import { SIGNUP_RATE_LIMIT } from '../rate-limit'
+import { newPasswordSchema } from '@/infra/http/schemas/password'
 import { RegisterTenantUseCase } from '@/domain/account/application/use-cases/register-tenant'
 import { TenantAlreadyExistsError } from '@/domain/account/application/use-cases/errors/tenant-already-exists-error'
 import { TenantSlugAlreadyInUseError } from '@/domain/account/application/use-cases/errors/tenant-slug-already-in-use-error'
@@ -28,7 +29,7 @@ const createAccountBodySchema = z.object({
   tenantPhone: z.string().optional().nullable(),
   ownerName: z.string().min(2),
   ownerEmail: z.string().email(),
-  ownerPassword: z.string().min(6),
+  ownerPassword: newPasswordSchema,
 })
 
 const bodyValidationPipe = new ZodValidationPipe(createAccountBodySchema)

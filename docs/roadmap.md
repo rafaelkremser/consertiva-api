@@ -2,7 +2,7 @@
 
 Plano para levar a API até a produção. É a referência única do que já foi feito, do que vem a seguir e por quê.
 
-**Última atualização:** 2026-12-14
+**Última atualização:** 2026-12-17
 
 ## Como usar este documento
 
@@ -87,7 +87,7 @@ Plano para levar a API até a produção. É a referência única do que já foi
     - as duas rotas entraram no teste de isolamento entre lojas.
 - A11, pedido do frontend: trocar a própria senha, e redefinir a de quem esqueceu ([PR #26](https://github.com/rafaelkremser/consertiva-api/pull/26)).
   - **`PATCH /user/password`** (`{ currentPassword, newPassword }`), para todos os papéis.
-    - A pessoa prova que sabe a senha atual; a nova tem pelo menos 6 caracteres, como na criação.
+    - A pessoa prova que sabe a senha atual; a nova tem o mesmo mínimo da criação, 8 caracteres desde o A18 (antes, 6).
     - Senha atual errada responde 403, e não 401: para o frontend, 401 é token vencido, que ele renovaria e tentaria de novo.
     - A rota tem o mesmo limite de tentativas do login, para uma sessão roubada não servir para adivinhar a senha.
   - **Redefinir, para quem esqueceu:** `npm run users:reset-password -- <endereço> <e-mail>` gera uma senha temporária de 12 caracteres e mostra na tela. A equipe da Consertiva passa a senha para a pessoa, que troca pela tela. É o quebra-galho até existir "esqueci minha senha" por e-mail.
@@ -126,6 +126,10 @@ Plano para levar a API até a produção. É a referência única do que já foi
     - de unidade, os limites;
     - de ponta a ponta, cada recusa, e o total no limite exato gravado no banco;
     - de mutação, cada limite quebrado, inclusive a ligação nos dois controllers, pego pelos testes.
+- A18, pedido do dono do projeto em 2026-12-17: a senha nova tem pelo menos 8 caracteres, e não mais 6.
+  - **Onde vale:** em toda rota em que se escolhe uma senha: a do dono no cadastro (`POST /accounts`), a de quem entra na equipe (`POST /users`) e a nova, na troca da própria senha (`PATCH /user/password`). O mínimo fica num lugar só, `src/infra/http/schemas/password.ts`.
+  - **O login não confere o tamanho:** uma senha escolhida antes, com 6 ou 7 caracteres, continua entrando, até a pessoa alterá-la.
+  - **Testes:** de unidade, o limite (7 caracteres recusados, 8 aceitos); de ponta a ponta, as três rotas recusando 7 e aceitando 8; e de mutação, o mínimo de 6 de volta em cada rota, pego pelo teste de ponta a ponta.
 
 **A4 e A13: métricas.** Feito.
 - **`GET /metrics/operations`,** para todos os papéis: OS por status (todos os status, os vazios com zero), em andamento (de "Aberta" a "Aguardando peças", `ACTIVE_STATUSES`), atrasadas (em andamento com a previsão antes de hoje), prontas para retirada e esperando aviso.
@@ -218,8 +222,8 @@ Plano para levar a API até a produção. É a referência única do que já foi
   - cria um branch temporário do Neon a partir do `dev` e aplica as migrations nele;
   - roda os testes de `test/e2e`, cada arquivo com a API inteira (o `AppModule`, como o `main.ts` sobe), e cada teste com lojas novas;
   - apaga o branch no fim. Se o script parar no meio, o branch expira em duas horas.
-- **O que é testado** (96 testes, uns 30 segundos):
-  - **cadastro e login:** cadastro, login, a renovação do token, senha errada, loja que não existe, endereço em uso, e a mesma pessoa dona de duas lojas, cada uma com a sua senha;
+- **O que é testado** (98 testes, uns 30 segundos):
+  - **cadastro e login:** cadastro, login, a renovação do token, senha errada, loja que não existe, endereço em uso, a mesma pessoa dona de duas lojas, cada uma com a sua senha, e o mínimo de 8 caracteres onde se escolhe uma senha (A18);
   - **loja aguardando aprovação:** com `TENANT_AUTO_APPROVAL` desligado, o login responde 403 até a loja ser liberada;
   - **isolamento entre lojas:**
     - a loja A tenta ler, editar, apagar ou usar pelo ID cada coisa da loja B: cliente, aparelho, OS, item, histórico, aviso, técnico, e a OS também pelo número;
@@ -418,6 +422,7 @@ O primeiro deploy foi em 2026-12-16, e os itens marcados foram conferidos nele.
 | 2026-12-16 | A OS pelo número numa rota própria, `GET /service-orders/number/:number`, que procura só na loja de quem pede | O número é o que a loja vê e fala com o cliente, e o subdomínio já diz qual é a loja. Uma rota à parte não precisa adivinhar se o parâmetro é um id ou um número | A mesma rota `/service-orders/:id` aceitar os dois; o filtro `?number=` da lista, que traz o resumo da OS, sem itens nem valores |
 | 2026-12-16 | Licença "todos os direitos reservados" (`LICENSE` e `"license": "UNLICENSED"`), com o código aberto para leitura e avaliação | O repositório é público para recrutadores avaliarem, mas a Consertiva é um produto, e uma licença aberta deixaria qualquer um usar o código num serviço concorrente | MIT ou outra licença aberta; nenhum arquivo de licença, que tem o mesmo efeito legal mas não diz nada a quem lê |
 | 2026-12-16 | Os limites dos valores na validação das rotas, com o Zod, espelhando as colunas (`Decimal(10, 2)` e `Int`) | O limite vem de como o valor é guardado, e a rota é onde a entrada já é conferida: um valor recusado ali nem chega ao caso de uso. O total do item é conferido em centavos, porque em ponto flutuante 41 × 2.439.024,39, que dá exatamente o limite, passaria dele | Conferir na entidade, que não sabe o tamanho das colunas; deixar o banco recusar e traduzir o erro do Prisma em 400, que só avisaria depois de tentar gravar; um teto de negócio menor, que ninguém pediu |
+| 2026-12-17 | Senha nova com pelo menos 8 caracteres, no cadastro, na equipe e na troca da própria senha; o login aceita qualquer tamanho | Pedido do dono do projeto: 6 caracteres é pouco, e o comum hoje é exigir pelo menos 8. Sem conferir o tamanho no login, quem escolheu uma senha curta antes continua entrando | Manter 6; obrigar quem tem uma senha curta a trocá-la, o que exigiria saber o tamanho dela, que o hash não guarda |
 
 ### Matriz de papéis
 

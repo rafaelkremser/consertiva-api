@@ -17,11 +17,12 @@ import { CreateUserUseCase } from '@/domain/account/application/use-cases/create
 import { UserAlreadyExistsError } from '@/domain/account/application/use-cases/errors/user-already-exists-error'
 import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { UserPresenter } from '../presenters/user-presenter'
+import { newPasswordSchema } from '@/infra/http/schemas/password'
 
 const createUserBodySchema = z.object({
   name: z.string().min(2),
   email: z.string().email(),
-  password: z.string().min(6),
+  password: newPasswordSchema,
   role: z.enum(['ADMIN', 'TECHNICIAN', 'RECEPTIONIST']).optional(),
 })
 
