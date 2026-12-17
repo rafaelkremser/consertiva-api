@@ -20,7 +20,7 @@ const createCustomerBodySchema = z.object({
   name: z.string().min(2),
   phone: z.string().min(8),
   document: z.string().optional().nullable(),
-  email: z.string().email().optional().nullable(),
+  email: z.email().optional().nullable(),
   phone2: z.string().optional().nullable(),
   address: z.string().optional().nullable(),
   addressNumber: z.string().optional().nullable(),

@@ -18,7 +18,7 @@ import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
 import { ServiceOrderPresenter } from '../presenters/service-order-presenter'
 
 const assignTechnicianBodySchema = z.object({
-  technicianId: z.string().uuid(),
+  technicianId: z.uuid(),
 })
 
 const bodyValidationPipe = new ZodValidationPipe(assignTechnicianBodySchema)

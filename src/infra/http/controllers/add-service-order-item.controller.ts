@@ -31,7 +31,7 @@ const addItemBodySchema = z
     unitPrice: amountSchema,
   })
   .refine((item) => fitsItemTotal(item.quantity, item.unitPrice), {
-    message: `The item's total must be at most ${MAX_AMOUNT}`,
+    error: `The item's total must be at most ${MAX_AMOUNT}`,
     path: ['unitPrice'],
   })
 

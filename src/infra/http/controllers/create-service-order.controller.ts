@@ -17,8 +17,8 @@ import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
 import { ServiceOrderPresenter } from '../presenters/service-order-presenter'
 
 const createServiceOrderBodySchema = z.object({
-  customerId: z.string().uuid(),
-  deviceId: z.string().uuid(),
+  customerId: z.uuid(),
+  deviceId: z.uuid(),
   problemDescription: z.string().trim().min(1),
   priority: z.enum(['LOW', 'NORMAL', 'HIGH', 'URGENT']).optional(),
   estimatedDate: z.coerce.date().optional(),

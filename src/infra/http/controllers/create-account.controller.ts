@@ -23,12 +23,12 @@ import { UserPresenter } from '../presenters/user-presenter'
 
 const createAccountBodySchema = z.object({
   tenantName: z.string().min(2),
-  tenantEmail: z.string().email(),
+  tenantEmail: z.email(),
   tenantSlug: z.string().trim().toLowerCase().optional().nullable(),
   tenantDocument: z.string().optional().nullable(),
   tenantPhone: z.string().optional().nullable(),
   ownerName: z.string().min(2),
-  ownerEmail: z.string().email(),
+  ownerEmail: z.email(),
   ownerPassword: newPasswordSchema,
 })
 

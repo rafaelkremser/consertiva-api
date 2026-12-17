@@ -21,7 +21,7 @@ import { newPasswordSchema } from '@/infra/http/schemas/password'
 
 const createUserBodySchema = z.object({
   name: z.string().min(2),
-  email: z.string().email(),
+  email: z.email(),
   password: newPasswordSchema,
   role: z.enum(['ADMIN', 'TECHNICIAN', 'RECEPTIONIST']).optional(),
 })

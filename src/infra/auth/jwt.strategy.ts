@@ -6,8 +6,8 @@ import { EnvService } from '@/infra/env/env.service'
 import { USER_ROLES } from '@/domain/account/enterprise/entities/user'
 
 const tokenPayloadSchema = z.object({
-  sub: z.string().uuid(),
-  tenantId: z.string().uuid(),
+  sub: z.uuid(),
+  tenantId: z.uuid(),
   role: z.enum(USER_ROLES),
   type: z.literal('access'),
 })

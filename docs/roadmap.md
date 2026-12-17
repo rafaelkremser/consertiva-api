@@ -269,7 +269,13 @@ Plano para levar a API até a produção. É a referência única do que já foi
   - Subiram o `@nestjs/platform-express` (11.2.7 para 11.2.14, com o `body-parser` 2.4.0 e o `multer` 2.5.0), o `@nestjs/swagger`, o `cross-spawn` e outras dependências indiretas.
   - O Prisma foi de 7.10.0 para 7.10.1, e o client e o adapter foram junto, para as três versões baterem.
   - Testes de unidade, build e os 98 de ponta a ponta passaram com as versões novas, e os 10 do Playwright do front também.
-- **Os 5 altos que sobram** pedem uma versão maior e estão nos débitos. Por isso o CI só falha com alerta crítico; com o zod 4, passa a falhar também com alerta alto.
+- **Os 5 altos que sobravam** pediam uma versão maior. O CI só falha com alerta crítico.
+- **zod 4,** no mesmo dia, a pedido do dono do projeto: o `zod` foi de 3.25 para 4.6.7, e o `zod-validation-error` de 3.5 para 5.0.1. Com isso, saíram 2 dos 5 alertas altos.
+  - **Os esquemas** usam os formatos do zod 4 (`z.email()`, `z.uuid()`, `z.url()`) no lugar dos métodos de `z.string()`, que ficaram obsoletos. O refinamento do total do item passa a mensagem em `error`, e o pipe recebe um `ZodType`.
+  - **A resposta 400 continua `{ message, statusCode, errors: { name, details } }`.** Só os itens de `details` mudam, para o formato do zod 4: por exemplo, `invalid_format` no lugar de `invalid_string`. O front não lê esses itens.
+  - **O `z.uuid()` ficou mais rígido:** confere a versão e a variante do RFC 9562. Os ids que a API gera e os ids fixos da demo passam. Um id fora do padrão, como `11111111-1111-1111-1111-111111111111`, passa a dar 400, e não mais 404.
+  - **Testes:** um teste novo do pipe fixa o formato da resposta 400 e pegou a mutação dele. Passam os tipos, o build, os 276 de unidade e os 98 de ponta a ponta.
+- **Os 3 altos que sobram** são o `effect`, pelo `@prisma/config` (débito abaixo). Enquanto ele estiver lá, o CI continua falhando só com alerta crítico.
 
 ## P3: escala e LGPD
 
@@ -307,7 +313,6 @@ Hoje os primeiros clientes entram por contrato, com a loja liberada à mão. Est
 
 Limitações aceitas de propósito, para resolver quando fizer sentido:
 
-- **O zod 3 tem uma falha alta** (GHSA-mrhx-c7xc-m3w5): validar uma coleção grande com limite de tamanho pode esgotar a memória. O conserto é o zod 4, uma versão maior, que muda os esquemas e o `zod-validation-error` do pipe de validação. Até lá, o corpo do pedido tem o limite de 100 kB do Express. O front já usa o zod 4.
 - **O Prisma 7 traz o `effect` com uma falha alta** (GHSA-7589-6fvf-x4pw, ReDoS no `Schema.TemplateLiteral`), pelo `@prisma/config`. Toda versão 7 do Prisma tem essa dependência, e o `npm audit` sugere voltar ao Prisma 6. O Prisma CLI só roda no build e no deploy, sem nada vindo de quem usa a API.
 - **Os testes de ponta a ponta não rodam no CI:** precisam de um branch do Neon, e o CI não tem a chave.
 - **O técnico vê todas as OS da loja,** não só as atribuídas a ele. Isso é um filtro por dono do registro, não por papel.
@@ -462,6 +467,7 @@ O primeiro deploy foi em 2026-12-16, e os itens marcados foram conferidos nele.
 | 2026-12-17 | A busca por id recebe a loja e filtra na consulta (`findById(tenantId, id)`); o registro de outra loja dá 404 | Antes, cada caso de uso conferia a loja depois de buscar, e esquecer a conferência num caso de uso novo daria acesso aos dados de outra loja. Agora o compilador exige a loja, e o 404 não revela que o id existe em outra loja | Manter a conferência depois da busca, com 403; Row-Level Security no Postgres, que continua para quando houver clientes pagantes |
 | 2026-12-17 | A garantia conta da entrega (A20), e a migration recalcula a das OS que já existem | É o que a tela da OS e o cliente entendem: o aparelho que espera retirada não perde dias de garantia | Continuar contando de "Pronta" e mudar o texto da tela; mudar só as OS novas e deixar as antigas com a data antiga |
 | 2026-12-17 | CI sem os testes de ponta a ponta, e o `npm audit` de produção falhando só com alerta crítico (P2-7) | O CI fica sem segredos. Os 5 alertas altos que sobram dependem do zod 4 e de uma versão nova do Prisma, e o CI ficaria vermelho desde o primeiro push | Uma chave do Neon nos segredos, para os de ponta a ponta; falhar com alerta alto já, ou passar ao zod 4 antes do CI |
+| 2026-12-17 | zod 4 e `zod-validation-error` 5 na API, com os formatos de primeira classe (`z.email()`, `z.uuid()`) | Fecha a falha alta do zod 3 e iguala a versão do front. A resposta 400 mantém o mesmo envelope | Ficar no zod 3 até um conserto na versão 3, que não veio |
 
 ### Matriz de papéis
 

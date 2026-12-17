@@ -21,7 +21,7 @@ import { ACCESS_TOKEN_TTL_SECONDS } from '@/domain/account/application/cryptogra
 
 const authenticateBodySchema = z.object({
   tenantSlug: z.string().trim().toLowerCase().min(1),
-  email: z.string().email(),
+  email: z.email(),
   password: z.string(),
 })
 

@@ -24,7 +24,7 @@ describe('Demo store', () => {
   })
 
   it('should use ids the routes and tokens accept', () => {
-    const uuid = z.string().uuid()
+    const uuid = z.uuid()
 
     expect(uuid.safeParse(DEMO_TENANT_ID).success).toBe(true)
     for (const user of DEMO_USERS) {

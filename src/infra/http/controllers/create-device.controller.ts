@@ -17,7 +17,7 @@ import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
 import { DevicePresenter } from '../presenters/device-presenter'
 
 const createDeviceBodySchema = z.object({
-  customerId: z.string().uuid(),
+  customerId: z.uuid(),
   type: z.string().min(1),
   brand: z.string().optional().nullable(),
   model: z.string().optional().nullable(),
