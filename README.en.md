@@ -1,5 +1,7 @@
 # Consertiva API
 
+[![CI](https://github.com/rafaelkremser/consertiva-api/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rafaelkremser/consertiva-api/actions/workflows/ci.yml)
+
 [Português](README.md) · **English**
 
 Consertiva is a service order system for repair shops. With it, a shop:
@@ -198,6 +200,8 @@ The end-to-end tests cover the routes, the role matrix, the isolation between sh
 4. deletes the branch at the end. If the script stops halfway, the branch expires on its own after two hours.
 
 It needs the Neon CLI, signed in (`neon auth`). The details are in P2-5 of the [roadmap](docs/roadmap.md).
+
+On GitHub, CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on every push to `dev` and `main`: it checks the Prisma schema, the types, the build and the unit tests, and looks for critical flaws in the production dependencies (`npm audit`). The end-to-end tests stay out, because they need a Neon branch.
 
 ## Production
 

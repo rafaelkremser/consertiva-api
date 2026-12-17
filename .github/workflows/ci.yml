@@ -1,0 +1,51 @@
+# Runs on every push to dev and main and on pull requests. No secrets and no
+# database: the end-to-end tests need a Neon branch, so they still run on the
+# developer's machine (npm run test:e2e)
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Build and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # The postinstall generates the Prisma client, which needs no database
+      - run: npm ci
+
+      - name: Prisma schema
+        run: npx prisma validate
+
+      # The build leaves the tests out; this also checks test/
+      - name: Type check
+        run: npx tsc --noEmit -p tsconfig.json
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit tests
+        run: npm test
+
+      # Fails on critical alerts in what goes to production. The high ones
+      # left need a major version (zod 4) or a Prisma release, and are in the
+      # roadmap's debts
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=critical

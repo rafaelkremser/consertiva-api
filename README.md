@@ -1,5 +1,7 @@
 # Consertiva API
 
+[![CI](https://github.com/rafaelkremser/consertiva-api/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rafaelkremser/consertiva-api/actions/workflows/ci.yml)
+
 **Português** · [English](README.en.md)
 
 A Consertiva é um sistema de ordens de serviço para assistências técnicas. Com ela, a loja:
@@ -198,6 +200,8 @@ Os testes de ponta a ponta cobrem as rotas, a matriz de papéis, o isolamento en
 4. apaga o branch no fim. Se o script parar no meio, o branch expira sozinho em duas horas.
 
 Ele precisa do CLI do Neon com login feito (`neon auth`). Os detalhes estão no P2-5 do [roadmap](docs/roadmap.md).
+
+No GitHub, o CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda a cada push na `dev` e na `main`: confere o schema do Prisma, os tipos, o build e os testes de unidade, e procura falhas críticas nas dependências de produção (`npm audit`). Os testes de ponta a ponta ficam fora, porque precisam de um branch do Neon.
 
 ## Produção
 

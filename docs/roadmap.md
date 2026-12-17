@@ -20,7 +20,7 @@ Plano para levar a API até a produção. É a referência única do que já foi
 |---|:-:|:-:|
 | P0: bloqueadores de deploy | 8 | 8 |
 | P1: quebra ou vaza em produção | 4 | 4 |
-| P2: operação | 4 | 7 |
+| P2: operação | 5 | 7 |
 | P3: escala e LGPD | 0 | 5 |
 | Assinatura | 0 | 6 |
 
@@ -223,7 +223,7 @@ Plano para levar a API até a produção. É a referência única do que já foi
 | P2-4 | Monitoramento de erros (Sentry) | Pendente |
 | P2-5 | Testes de ponta a ponta contra banco: cadastro e login, isolamento entre lojas, OS completa, papéis | Feito, em [`test/e2e`](../test/e2e) (detalhado abaixo) |
 | P2-6 | Dockerfile e docker-compose de produção | Feito: o `Dockerfile` veio com o deploy ([PR #22](https://github.com/rafaelkremser/consertiva-api/pull/22)). Não há docker-compose de produção: o Fly roda a imagem e o banco é o Neon |
-| P2-7 | CI no GitHub Actions: build, testes, `prisma validate`, `npm audit --omit=dev` | Pendente |
+| P2-7 | CI no GitHub Actions: build, testes, `prisma validate`, `npm audit --omit=dev` | Feito em 2026-12-17, detalhado abaixo |
 
 **P2-3: rota de saúde.** Feito.
 
@@ -252,6 +252,24 @@ Plano para levar a API até a produção. É a referência única do que já foi
 - **Prova:** com a conferência de loja desligada de propósito na leitura da OS, o teste de isolamento falhou. Em 2026-12-17, o mesmo com o filtro da loja tirado da busca da OS e da busca de usuários.
 - **Regra para rotas novas:** toda rota que recebe um ID entra na lista de `test/e2e/tenant-isolation.e2e-spec.ts`. Como o isolamento entre lojas é só da aplicação (sem RLS no banco), é esse teste que o compensa.
 - **Os testes não usam o `.env`:** eles exigem o banco temporário (sem ele, param na hora) e geram um par de chaves JWT próprio.
+
+**P2-7: CI.** Feito em 2026-12-17.
+
+- **Onde:** `.github/workflows/ci.yml`, a cada push na `dev` e na `main` e em cada PR, com o Node 24 do `Dockerfile`. Não usa segredos nem banco.
+- **Passos:**
+  - `npm ci`, cujo `postinstall` gera o client do Prisma sem banco;
+  - `prisma validate`;
+  - `tsc --noEmit`, que confere também `test/`, fora do build;
+  - `npm run build` e `npm test`;
+  - `npm audit --omit=dev --audit-level=critical`.
+- **Ficam fora:**
+  - os testes de ponta a ponta, que precisam de um branch do Neon. Rodar no CI pede uma chave do Neon nos segredos do repositório;
+  - o lint, porque o ESLint não tem configuração (Limpeza contínua).
+- **Dependências:** antes do CI, o `npm audit fix`, sem versão maior, levou os alertas de produção de 16 (1 crítico, 10 altos, 5 moderados) a 5 altos.
+  - Subiram o `@nestjs/platform-express` (11.2.7 para 11.2.14, com o `body-parser` 2.4.0 e o `multer` 2.5.0), o `@nestjs/swagger`, o `cross-spawn` e outras dependências indiretas.
+  - O Prisma foi de 7.10.0 para 7.10.1, e o client e o adapter foram junto, para as três versões baterem.
+  - Testes de unidade, build e os 98 de ponta a ponta passaram com as versões novas, e os 10 do Playwright do front também.
+- **Os 5 altos que sobram** pedem uma versão maior e estão nos débitos. Por isso o CI só falha com alerta crítico; com o zod 4, passa a falhar também com alerta alto.
 
 ## P3: escala e LGPD
 
@@ -289,6 +307,9 @@ Hoje os primeiros clientes entram por contrato, com a loja liberada à mão. Est
 
 Limitações aceitas de propósito, para resolver quando fizer sentido:
 
+- **O zod 3 tem uma falha alta** (GHSA-mrhx-c7xc-m3w5): validar uma coleção grande com limite de tamanho pode esgotar a memória. O conserto é o zod 4, uma versão maior, que muda os esquemas e o `zod-validation-error` do pipe de validação. Até lá, o corpo do pedido tem o limite de 100 kB do Express. O front já usa o zod 4.
+- **O Prisma 7 traz o `effect` com uma falha alta** (GHSA-7589-6fvf-x4pw, ReDoS no `Schema.TemplateLiteral`), pelo `@prisma/config`. Toda versão 7 do Prisma tem essa dependência, e o `npm audit` sugere voltar ao Prisma 6. O Prisma CLI só roda no build e no deploy, sem nada vindo de quem usa a API.
+- **Os testes de ponta a ponta não rodam no CI:** precisam de um branch do Neon, e o CI não tem a chave.
 - **O técnico vê todas as OS da loja,** não só as atribuídas a ele. Isso é um filtro por dono do registro, não por papel.
 - **Desativar alguém ou mudar o papel leva até 15 minutos para valer:** o token de acesso que a pessoa já tem continua valendo até vencer, e só a renovação confere o banco. Para valer na hora, cada requisição teria de consultar o usuário no banco.
 - **Trocar a senha não fecha as outras sessões:** como os tokens de renovação não são revogados (P3-1), quem estiver com a loja aberta em outro aparelho continua até a sessão de 7 dias vencer.
@@ -440,6 +461,7 @@ O primeiro deploy foi em 2026-12-16, e os itens marcados foram conferidos nele.
 | 2026-12-17 | Senha nova com pelo menos 8 caracteres, no cadastro, na equipe e na troca da própria senha; o login aceita qualquer tamanho | Pedido do dono do projeto: 6 caracteres é pouco, e o comum hoje é exigir pelo menos 8. Sem conferir o tamanho no login, quem escolheu uma senha curta antes continua entrando | Manter 6; obrigar quem tem uma senha curta a trocá-la, o que exigiria saber o tamanho dela, que o hash não guarda |
 | 2026-12-17 | A busca por id recebe a loja e filtra na consulta (`findById(tenantId, id)`); o registro de outra loja dá 404 | Antes, cada caso de uso conferia a loja depois de buscar, e esquecer a conferência num caso de uso novo daria acesso aos dados de outra loja. Agora o compilador exige a loja, e o 404 não revela que o id existe em outra loja | Manter a conferência depois da busca, com 403; Row-Level Security no Postgres, que continua para quando houver clientes pagantes |
 | 2026-12-17 | A garantia conta da entrega (A20), e a migration recalcula a das OS que já existem | É o que a tela da OS e o cliente entendem: o aparelho que espera retirada não perde dias de garantia | Continuar contando de "Pronta" e mudar o texto da tela; mudar só as OS novas e deixar as antigas com a data antiga |
+| 2026-12-17 | CI sem os testes de ponta a ponta, e o `npm audit` de produção falhando só com alerta crítico (P2-7) | O CI fica sem segredos. Os 5 alertas altos que sobram dependem do zod 4 e de uma versão nova do Prisma, e o CI ficaria vermelho desde o primeiro push | Uma chave do Neon nos segredos, para os de ponta a ponta; falhar com alerta alto já, ou passar ao zod 4 antes do CI |
 
 ### Matriz de papéis
 
