@@ -1,4 +1,9 @@
 import { INestApplication } from '@nestjs/common'
+import {
+  addDays,
+  getDayInTimeZone,
+  STORE_TIME_ZONE,
+} from '@/core/time/time-zone'
 import { createApp } from './app'
 import { addTeamMember, createServiceOrder, openStore } from './api'
 
@@ -200,10 +205,14 @@ describe('A service order from check-in to delivery', () => {
     expect(order.items).toHaveLength(2)
     expect(order.completedDate).not.toBeNull()
     expect(order.deliveredDate).not.toBeNull()
-    expect(
-      new Date(order.warrantyUntil).getTime() -
-        new Date(order.deliveredDate).getTime(),
-    ).toBe(90 * 24 * 60 * 60 * 1000)
+    // The store's delivery day plus 90 days, as a day (midnight UTC)
+    const deliveryDay = getDayInTimeZone(
+      new Date(order.deliveredDate),
+      STORE_TIME_ZONE,
+    )
+    expect(order.warrantyUntil).toBe(
+      `${addDays(deliveryDay, 90)}T00:00:00.000Z`,
+    )
 
     // Newest first
     const { history } = (await store.as.get(`${path}/history`).expect(200)).body

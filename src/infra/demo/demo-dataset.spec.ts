@@ -1,4 +1,8 @@
-import { getDayInTimeZone, STORE_TIME_ZONE } from '@/core/time/time-zone'
+import {
+  addDays,
+  getDayInTimeZone,
+  STORE_TIME_ZONE,
+} from '@/core/time/time-zone'
 import {
   CUSTOMER_NOTICE_STATUSES,
   ORDER_STATUSES,
@@ -140,9 +144,14 @@ describe('Demo dataset', () => {
         expect(Boolean(order.completedDate)).toBe(done)
         expect(Boolean(order.solution)).toBe(done)
         expect(Boolean(order.deliveredDate)).toBe(order.status === 'DELIVERED')
+        // The store's delivery day plus 90 days, kept at midnight UTC
         if (order.deliveredDate) {
-          expect(time(order.warrantyUntil) - time(order.deliveredDate)).toBe(
-            90 * DAY,
+          const deliveryDay = getDayInTimeZone(
+            new Date(order.deliveredDate),
+            STORE_TIME_ZONE,
+          )
+          expect(order.warrantyUntil).toEqual(
+            new Date(`${addDays(deliveryDay, 90)}T00:00:00.000Z`),
           )
         } else {
           expect(order.warrantyUntil).toBeNull()

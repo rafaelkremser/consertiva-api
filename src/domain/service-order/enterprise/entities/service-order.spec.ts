@@ -44,7 +44,18 @@ describe('Service Order customer notice', () => {
 })
 
 describe('Service Order warranty', () => {
-  const DAY = 24 * 60 * 60 * 1000
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  function deliverAt(instant: string, warrantyDays = 90) {
+    jest.useFakeTimers({ now: new Date(instant) })
+    const serviceOrder = makeServiceOrder({ status: 'COMPLETED', warrantyDays })
+
+    serviceOrder.status = 'DELIVERED'
+
+    return serviceOrder
+  }
 
   it('should not start the warranty while the device is only ready', () => {
     const serviceOrder = makeServiceOrder({ status: 'IN_PROGRESS' })
@@ -55,18 +66,24 @@ describe('Service Order warranty', () => {
     expect(serviceOrder.warrantyUntil).toBeNull()
   })
 
-  it('should count the warranty days from the delivery', () => {
-    const serviceOrder = makeServiceOrder({
-      status: 'COMPLETED',
-      warrantyDays: 30,
-    })
+  // Kept as a day, midnight UTC, like the estimated date
+  it('should end the warranty the given days after the delivery day', () => {
+    const serviceOrder = deliverAt('2026-12-17T14:00:00-03:00', 30)
 
-    serviceOrder.status = 'DELIVERED'
+    expect(serviceOrder.deliveredDate).toEqual(
+      new Date('2026-12-17T17:00:00.000Z'),
+    )
+    expect(serviceOrder.warrantyUntil).toEqual(
+      new Date('2027-01-16T00:00:00.000Z'),
+    )
+  })
 
-    expect(serviceOrder.deliveredDate).toBeInstanceOf(Date)
-    expect(
-      serviceOrder.warrantyUntil!.getTime() -
-        serviceOrder.deliveredDate!.getTime(),
-    ).toBe(30 * DAY)
+  // 23h30 in Brazil is already the next day in UTC
+  it('should count from the store day for a delivery late at night', () => {
+    const serviceOrder = deliverAt('2026-12-17T23:30:00-03:00')
+
+    expect(serviceOrder.warrantyUntil).toEqual(
+      new Date('2027-03-17T00:00:00.000Z'),
+    )
   })
 })

@@ -7,6 +7,7 @@ import {
 } from '@/core/time/time-zone'
 import {
   ACTIVE_STATUSES,
+  getWarrantyEnd,
   OrderPriority,
   OrderStatus,
 } from '@/domain/service-order/enterprise/entities/service-order'
@@ -655,7 +656,7 @@ export function buildDemoDataset(now: Date): DemoDataset {
       warrantyDays: WARRANTY_DAYS,
       // From the delivery, as the use case does
       warrantyUntil: deliveredAt
-        ? new Date(deliveredAt.getTime() + WARRANTY_DAYS * DAY)
+        ? getWarrantyEnd(deliveredAt, WARRANTY_DAYS)
         : null,
       customerNotifiedAt,
       createdAt: new Date(entry),

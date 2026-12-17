@@ -1,10 +1,24 @@
 import { AggregateRoot } from '@/core/entities/aggregate-root'
 import { UniqueEntityID } from '@/core/entities/unique-entity-id'
 import { Optional } from '@/core/types/optional'
+import {
+  addDays,
+  getDayInTimeZone,
+  STORE_TIME_ZONE,
+} from '@/core/time/time-zone'
 import { ServiceOrderItemList } from './service-order-item-list'
 import { ServiceOrderItem } from './service-order-item'
 import { ServiceOrderStatusChangedEvent } from '../events/service-order-status-changed-event'
 import { ServiceOrderCreatedEvent } from '../events/service-order-created-event'
+
+// The last day of the warranty, kept as a day (midnight UTC) like the
+// estimated date: the store's delivery day plus the warranty days. An
+// instant would show as the next day for a delivery after 21h in Brazil
+export function getWarrantyEnd(deliveredDate: Date, warrantyDays: number) {
+  const deliveryDay = getDayInTimeZone(deliveredDate, STORE_TIME_ZONE)
+
+  return new Date(`${addDays(deliveryDay, warrantyDays)}T00:00:00.000Z`)
+}
 
 export const ORDER_STATUSES = [
   'OPEN',
@@ -211,8 +225,9 @@ export class ServiceOrder extends AggregateRoot<ServiceOrderProps> {
         const deliveredDate = new Date()
 
         this.props.deliveredDate = deliveredDate
-        this.props.warrantyUntil = new Date(
-          deliveredDate.getTime() + this.warrantyDays * 24 * 60 * 60 * 1000,
+        this.props.warrantyUntil = getWarrantyEnd(
+          deliveredDate,
+          this.warrantyDays,
         )
       }
     }
